@@ -35,7 +35,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: bookorbit
-          image: harbor.okwilkins.dev/ghcr-cache/bookorbit/bookorbit:3.10.0@sha256:507a84c08c100244c27bce68ce59670da5dc8c3bc9054dd4aea3630977c42885
+          image: harbor.okwilkins.dev/ghcr-cache/bookorbit/bookorbit:3.11.0@sha256:4ae50b649a3625a799761bbdf9dfb8fff8e6ea83cb83a09df5f2bcd68b4e243e
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
