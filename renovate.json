@@ -31,6 +31,12 @@
         "enabled": true
     },
     "customDatasources": {
+        "grafana-plugins": {
+            "defaultRegistryUrlTemplate": "https://grafana.com/api/plugins/{{packageName}}/versions",
+            "transformTemplates": [
+                "{\"releases\": [items.{'version': version}]}"
+            ]
+        },
         "website-releases": {
             "defaultRegistryUrlTemplate": "https://harbor.okwilkins.dev/api/v2.0/projects/main/repositories/personal-website/artifacts?q=tags%3D*&sort=-push_time&page_size=100&with_accessory=true",
             "transformTemplates": [
@@ -211,9 +217,7 @@
                 "- name:\\s+victoriametrics-logs-datasource\\s+version:\\s*[\"']?(?<currentValue>[^\\s\"']+)"
             ],
             "depNameTemplate": "victoriametrics-logs-datasource",
-            "packageNameTemplate": "VictoriaMetrics/victorialogs-datasource",
-            "datasourceTemplate": "github-releases",
-            "extractVersionTemplate": "^v(?<version>.*)$",
+            "datasourceTemplate": "custom.grafana-plugins",
             "versioningTemplate": "semver"
         }
     ],
