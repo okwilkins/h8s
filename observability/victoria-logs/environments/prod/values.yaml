@@ -3,11 +3,11 @@ server:
   retentionPeriod: 30d
   resources:
     requests:
-      memory: 5Gi
-    limits:
       memory: 6Gi
+    limits:
+      memory: 8Gi
   extraArgs:
-    memory.allowedPercent: "40"
+    memory.allowedPercent: "30"
   podSecurityContext:
     fsGroupChangePolicy: OnRootMismatch
   statefulSet:
