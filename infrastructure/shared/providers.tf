@@ -6,7 +6,7 @@ terraform {
     # https://github.com/bpg/terraform-provider-proxmox
     proxmox = {
       source  = "bpg/proxmox"
-      version = "~> 0.124"
+      version = "~> 0.125"
     }
 
     # https://registry.terraform.io/providers/siderolabs/talos
