@@ -10,7 +10,7 @@ spec:
   sources:
     - repoURL: https://helm.releases.hashicorp.com
       chart: vault
-      targetRevision: 0.34.1
+      targetRevision: 0.35.0
       helm:
         releaseName: vault
         valueFiles:
