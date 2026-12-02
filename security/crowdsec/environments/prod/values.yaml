@@ -31,11 +31,68 @@ agent:
       labels:
         type: cilium-gateway
 
+    # One successful history read contributes a page and a commit to separate windows.
+    - source: victorialogs
+      mode: tail
+      url: http://victoria-logs-victoria-logs-single-server.monitoring.svc.cluster.local:9428
+      query: |
+        log_type:="gateway-access" gateway_namespace:="cloudflare" gateway_name:="cloudflare-gateway"
+        authority:="git.okwilkins.dev" method:="GET" response_code:="200"
+        | extract_regexp "^/(?P<repo>[^/]+/[^/]+)/(?:src|blame|commits)/commit/(?P<sha>[0-9a-f]{40}|[0-9a-f]{64})(?:/|$)" from path
+        | filter sha:!=""
+        | format '["page","commit"]' as measure
+        | unroll by (measure)
+        | pack_json fields (cf_connecting_ip_reported, repo, path, sha, measure, start_time) as _msg
+        | fields _time, _msg
+      labels:
+        type: forgejo-history
+
+    # Fluent Bit promotes msg to _msg for structured logs. Restore the fields the Hub parsers read.
+    - source: victorialogs
+      mode: tail
+      url: http://victoria-logs-victoria-logs-single-server.monitoring.svc.cluster.local:9428
+      query: |
+        kubernetes.namespace_name:="authelia" kubernetes.container_name:="authelia" remote_ip:* (msg:"Unsuccessful" OR msg:"getting details for user")
+        | copy _time as time
+        | pack_json fields (time, msg, remote_ip) as _msg
+        | fields _time, _msg
+      labels:
+        type: authelia
+
+    - source: victorialogs
+      mode: tail
+      url: http://victoria-logs-victoria-logs-single-server.monitoring.svc.cluster.local:9428
+      query: |
+        kubernetes.namespace_name:="monitoring" kubernetes.container_name:="grafana" remote_addr:* path:="/login"
+        | pack_json fields (t, msg, remote_addr, errorMessageID, errorReason) as _msg
+        | fields _time, _msg
+      labels:
+        type: grafana
+
+    # Harbor core writes the message without the syslog prefix expected by the Hub parser.
+    - source: victorialogs
+      mode: tail
+      url: http://victoria-logs-victoria-logs-single-server.monitoring.svc.cluster.local:9428
+      query: |
+        kubernetes.namespace_name:="harbor" kubernetes.container_name:="core" "failed to authenticate user"
+        | format "core[k8s]: <_msg>" as _msg
+        | fields _time, _msg
+      labels:
+        type: harbor
+
   env:
+    # Authelia flags repeated sign-in failures and attempts against several usernames from one IP.
+    # https://github.com/crowdsecurity/hub/blob/master/scenarios/LePresidente/authelia-bf.yaml
+    # Harbor flags repeated invalid registry credentials and attempts against several usernames from one IP.
+    # https://github.com/crowdsecurity/hub/blob/master/scenarios/LePresidente/harbor-bf.yaml
+    # Grafana flags repeated password failures at its own login screen. Authelia handles SSO failures.
+    # https://github.com/crowdsecurity/hub/blob/master/scenarios/LePresidente/grafana-bf.yaml
+    - name: COLLECTIONS
+      value: LePresidente/authelia LePresidente/harbor LePresidente/grafana
     - name: SCENARIOS
       value: crowdsecurity/http-probing
     - name: PARSERS
-      value: crowdsecurity/dateparse-enrich
+      value: crowdsecurity/syslog-logs crowdsecurity/dateparse-enrich
 
   metrics:
     serviceMonitor:
@@ -85,6 +142,9 @@ lapi:
 config:
   # Configure agent registration, the community feed and local database access
   config.yaml.local: |
+    # Keep each read/update of the per-visitor history in order.
+    crowdsec_service:
+      parser_routines: 1
     api:
       server:
         auto_registration:
@@ -113,6 +173,26 @@ config:
   # Extract the visitor IP, host, path, status and timestamp for scanner detection
   parsers:
     s01-parse:
+      forgejo-history.yaml: |
+        name: local/forgejo-history
+        description: Identify the visitor, repository and history item from the public gateway
+        filter: evt.Line.Labels.type == 'forgejo-history' && IsIP(JsonExtract(evt.Line.Raw, 'cf_connecting_ip_reported'))
+        onsuccess: next_stage
+        statics:
+          - meta: source_ip
+            expression: JsonExtract(evt.Line.Raw, 'cf_connecting_ip_reported')
+          - meta: service
+            value: forgejo
+          - meta: repo
+            expression: JsonExtract(evt.Line.Raw, 'repo')
+          - meta: measure
+            expression: JsonExtract(evt.Line.Raw, 'measure')
+          - parsed: item
+            expression: "JsonExtract(evt.Line.Raw, evt.Meta.measure == 'page' ? 'path' : 'sha')"
+          - parsed: history_key
+            expression: evt.Meta.source_ip + '/' + evt.Meta.repo + '/' + evt.Meta.measure
+          - target: evt.StrTime
+            expression: JsonExtract(evt.Line.Raw, 'start_time')
       gateway.yaml: |
         name: local/cilium-gateway
         description: Parse public gateway access logs
@@ -143,11 +223,62 @@ config:
           - target: evt.StrTime
             expression: JsonExtract(evt.Line.Raw, 'start_time')
 
+    s02-enrich:
+      forgejo-window.yaml: |
+        name: local/forgejo-window
+        description: Keep the latest distinct pages or commits for one visitor and repository
+        filter: evt.Meta.service == 'forgejo' && evt.Meta.measure in ['page', 'commit']
+        onsuccess: next_stage
+        stash:
+          - name: forgejo_history
+            key: evt.Parsed.history_key
+            size: 512
+            ttl: 24h
+            # Refresh a repeated item rather than counting it twice. Only the newest
+            # threshold-sized set matters for whether a rolling window crosses the limit.
+            value: |
+              let page = evt.Meta.measure == 'page';
+              let stamp = date(evt.StrTime).UnixMilli();
+              let saved = GetFromStash('forgejo_history', evt.Parsed.history_key);
+              let prior = saved == '' ? [] : fromJSON(saved);
+              let newest = len(prior) == 0 ? stamp : max(stamp, prior[0].ts);
+              let cutoff = newest - (page ? 300000 : 86400000);
+              stamp <= cutoff || any(prior, .key == evt.Parsed.item && .ts >= stamp) ? saved :
+                toJSON(take(sortBy(concat(filter(prior, .key != evt.Parsed.item && .ts > cutoff),
+                  [{"key": evt.Parsed.item, "ts": stamp}]), .ts, "desc"), page ? 100 : 50))
+        statics:
+          - meta: history_count
+            expression: string(len(fromJSON(GetFromStash('forgejo_history', evt.Parsed.history_key))))
+
+  scenarios:
+    forgejo-history-burst.yaml: |
+      name: local/forgejo-history-burst
+      description: One visitor read 100 distinct history pages in one repository within five minutes
+      type: trigger
+      filter: evt.Meta.service == 'forgejo' && evt.Meta.measure == 'page' && evt.Meta.history_count == '100'
+      groupby: evt.Parsed.history_key
+      blackhole: 15m
+      labels:
+        service: forgejo
+        remediation: true
+    forgejo-history-crawl.yaml: |
+      name: local/forgejo-history-crawl
+      description: One visitor read 50 distinct commits in one repository within 24 hours
+      type: trigger
+      filter: evt.Meta.service == 'forgejo' && evt.Meta.measure == 'commit' && evt.Meta.history_count == '50'
+      groupby: evt.Parsed.history_key
+      blackhole: 15m
+      labels:
+        service: forgejo
+        remediation: true
+
   # The daily summary reads these decisions after the bans expire
-  profiles.yaml: |
+  profiles.yaml: |-
     name: temporary_scanner_ban
     filters:
-      - Alert.Remediation == true && Alert.GetScope() == "Ip" && Alert.Scenario == "crowdsecurity/http-probing"
+      - >-
+        Alert.Remediation == true && Alert.GetScope() == "Ip" &&
+        Alert.Scenario in ["crowdsecurity/http-probing", "local/forgejo-history-burst", "local/forgejo-history-crawl"]
 
     decisions:
       - type: ban
