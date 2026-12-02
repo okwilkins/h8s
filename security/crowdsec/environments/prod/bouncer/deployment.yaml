@@ -29,8 +29,10 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       containers:
+        # INFO: Revert this to the official image, once this PR has been upsteamed:
+        # https://github.com/crowdsecurity/cs-cloudflare-worker-bouncer/pull/136
         - name: cloudflare-bouncer
-          image: harbor.okwilkins.dev/docker-hub-cache/crowdsecurity/cloudflare-worker-bouncer:v0.0.18
+          image: harbor.okwilkins.dev/main/crowdsec-cloudflare-bouncer@sha256:f6544155023fd6b66e08f2a50738aa1d5b09d2a9cdb5b96ec679e6393adf6cac
           imagePullPolicy: IfNotPresent
           envFrom:
             - secretRef:
