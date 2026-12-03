@@ -26,7 +26,7 @@ spec:
         - name: harbor-credentials
       containers:
         - name: excalidraw
-          image: harbor.okwilkins.dev/main/excalidraw@sha256:00d7704c92c5253d0dba3c1ab4464a925c2586968d02ae79baf3f0e6a50feb36
+          image: harbor.okwilkins.dev/main/excalidraw@sha256:c383d682163f575b11391c8e3ffbe6d01d880d2a6ed206752f8751c25f05d179
           imagePullPolicy: Always
           ports:
             - name: http
