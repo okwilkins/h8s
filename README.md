@@ -44,7 +44,8 @@ Most importantly: ***I find it fun!*** It keeps me excited and hungry at work an
 │   ├── forgejo                     | Self-hosted Git hosting.
 │   ├── mazanoke                    | Browser-based image optimizer.
 │   ├── personal-website            | My website at okwilkins.dev.
-│   └── searxng                     | Privacy-focused metasearch engine.
+│   ├── searxng                     | Privacy-focused metasearch engine.
+│   └── wizard-duels                | Multiplayer browser and native game.
 ├── ci-cd
 │   ├── argo-events                 | Event-driven workflow triggers.
 │   ├── argo-workflows              | CI/CD pipelines (WIP).
