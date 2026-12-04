@@ -4,12 +4,12 @@ locals {
 
   cloudflare_routes_dir = "${path.module}/../../networking/gateways/base/http-routes"
   cloudflare_http_hosts = {
+    # "forgejo/0"          = one(yamldecode(file("${local.cloudflare_routes_dir}/forgejo.yaml")).spec.hostnames)
     "argo-events/0"      = one(yamldecode(file("${local.cloudflare_routes_dir}/argo-events.yaml")).spec.hostnames)
     "authelia/0"         = one(yamldecode(file("${local.cloudflare_routes_dir}/authelia.yaml")).spec.hostnames)
     "bookorbit/0"        = one(yamldecode(file("${local.cloudflare_routes_dir}/bookorbit.yaml")).spec.hostnames)
     "chhoto-url/0"       = one(yamldecode(file("${local.cloudflare_routes_dir}/chhoto-url.yaml")).spec.hostnames)
     "excalidraw/0"       = one(yamldecode(file("${local.cloudflare_routes_dir}/excalidraw.yaml")).spec.hostnames)
-    "forgejo/0"          = one(yamldecode(file("${local.cloudflare_routes_dir}/forgejo.yaml")).spec.hostnames)
     "grafana/0"          = one(yamldecode(file("${local.cloudflare_routes_dir}/grafana.yaml")).spec.hostnames)
     "harbor/0"           = one(yamldecode(file("${local.cloudflare_routes_dir}/harbor.yaml")).spec.hostnames)
     "mazanoke/0"         = one(yamldecode(file("${local.cloudflare_routes_dir}/mazanoke.yaml")).spec.hostnames)
@@ -106,10 +106,10 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "h8s_prod" {
         service  = local.cloudflare_http_origin
       }
       ], [
-      {
-        hostname = "git-ssh.okwilkins.dev"
-        service  = "ssh://forgejo-ssh.forgejo.svc.cluster.local:22"
-      },
+      # {
+      #   hostname = "git-ssh.okwilkins.dev"
+      #   service  = "ssh://forgejo-ssh.forgejo.svc.cluster.local:22"
+      # },
       {
         service = "http_status:404"
       },
@@ -169,14 +169,14 @@ resource "cloudflare_dns_record" "http" {
   ttl     = 1
 }
 
-resource "cloudflare_dns_record" "git_ssh" {
-  zone_id = local.cloudflare_zone_id
-  name    = "git-ssh.okwilkins.dev"
-  type    = "CNAME"
-  content = local.cloudflare_tunnel_hostname
-  proxied = true
-  ttl     = 1
-}
+# resource "cloudflare_dns_record" "git_ssh" {
+#   zone_id = local.cloudflare_zone_id
+#   name    = "git-ssh.okwilkins.dev"
+#   type    = "CNAME"
+#   content = local.cloudflare_tunnel_hostname
+#   proxied = true
+#   ttl     = 1
+# }
 
 resource "cloudflare_dns_record" "mx_eforward1" {
   zone_id  = local.cloudflare_zone_id
