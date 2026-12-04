@@ -27,7 +27,7 @@ spec:
         - name: harbor-credentials
       containers:
         - name: wizard-duels
-          image: harbor.okwilkins.dev/main/wizard-duels@sha256:94a86edafcd9a028ecfa5247e0d5210d88d1752b5b51bf89e8640c0035ed9939
+          image: harbor.okwilkins.dev/main/wizard-duels@sha256:79b2cb03aba10eb3e0cd2f5ff0ed2361b82301b79619139431ca871e141d631b
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
