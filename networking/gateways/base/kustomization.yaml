@@ -21,6 +21,7 @@ resources:
   - ./http-routes/argocd.yaml
   - ./http-routes/prometheus.yaml
   - ./http-routes/excalidraw.yaml
+  - ./http-routes/wizard-duels.yaml
   - ./http-routes/argo-events.yaml
   - ./http-routes/argo-workflows.yaml
   - ./http-routes/harbor.yaml
@@ -37,6 +38,7 @@ resources:
   - ./reference-grants/default-gateway-grafana-tls.yaml
   - ./reference-grants/default-gateway-prometheus-tls.yaml
   - ./reference-grants/default-gateway-draw-tls.yaml
+  - ./reference-grants/default-gateway-duel-tls.yaml
   - ./reference-grants/default-gateway-workflows-tls.yaml
   - ./reference-grants/default-gateway-harbor-tls.yaml
   - ./reference-grants/default-gateway-search-tls.yaml

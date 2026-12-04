@@ -1,0 +1,13 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: duel-okwilkins-dev
+  namespace: wizard-duels
+spec:
+  secretName: duel-okwilkins-dev-tls
+  issuerRef:
+    name: vault-issuer
+    kind: ClusterIssuer
+  commonName: duel.okwilkins.dev
+  dnsNames:
+    - duel.okwilkins.dev

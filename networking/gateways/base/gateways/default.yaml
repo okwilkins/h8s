@@ -10,6 +10,18 @@ spec:
       io.cilium/lb-ipam-ips: 192.168.1.121
   listeners:
     - protocol: HTTPS
+      name: home-lan-duel
+      hostname: duel.okwilkins.dev
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: duel-okwilkins-dev-tls
+            namespace: wizard-duels
+    - protocol: HTTPS
       name: home-lan-personal-website
       hostname: okwilkins.dev
       port: 443

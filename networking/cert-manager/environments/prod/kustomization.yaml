@@ -8,6 +8,7 @@ resources:
   - ./certificates/grafana-okwilkins-dev.yaml
   - ./certificates/prometheus-okwilkins-dev.yaml
   - ./certificates/draw-okwilkins-dev.yaml
+  - ./certificates/duel-okwilkins-dev.yaml
   - ./certificates/workflows-okwilkins-dev.yaml
   - ./certificates/harbor-okwilkins-dev.yaml
   - ./certificates/search-okwilkins-dev.yaml
