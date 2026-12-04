@@ -105,7 +105,7 @@ spec:
                     - name: image-repository
                       value: harbor.okwilkins.dev/main/excalidraw
                     - name: image-tag
-                      value: "30a4c631a5e4ffc1c1f9dab6a54b6dca495bc676"
+                      value: "4372494df0805507ec302026cdc69ae76b9304dc"
                     - name: builder-image
                       value: harbor.okwilkins.dev/main/image-buildah@sha256:fcf1c3655a743b79dfe1d9d7db9a027bd704c498e3639c884bdac46c4fd0540e
                     - name: signer-image
