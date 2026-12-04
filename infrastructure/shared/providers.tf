@@ -13,7 +13,7 @@ terraform {
     # https://github.com/siderolabs/terraform-provider-talos
     talos = {
       source  = "siderolabs/talos"
-      version = "0.13.0-alpha.3"
+      version = "0.13.0-beta.1"
     }
 
     helm = {
