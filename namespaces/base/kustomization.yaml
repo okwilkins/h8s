@@ -12,6 +12,7 @@ resources:
   - ./cosign-namespace.yaml
   - ./crowdsec-namespace.yaml
   - ./excalidraw-namespace.yaml
+  - ./wizard-duels-namespace.yaml
   - ./external-secrets-namespace.yaml
   - ./forgejo-namespace.yaml
   - ./harbor-namespace.yaml

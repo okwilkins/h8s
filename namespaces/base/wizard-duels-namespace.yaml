@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: wizard-duels
+  labels:
+    name: wizard-duels
+    harbor-image-pulls: "true"
