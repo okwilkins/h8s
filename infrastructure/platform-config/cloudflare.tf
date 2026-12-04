@@ -16,6 +16,7 @@ locals {
     "personal-website/0" = yamldecode(file("${local.cloudflare_routes_dir}/personal-website.yaml")).spec.hostnames[0]
     "personal-website/1" = yamldecode(file("${local.cloudflare_routes_dir}/personal-website.yaml")).spec.hostnames[1]
     "searxng/0"          = one(yamldecode(file("${local.cloudflare_routes_dir}/searxng.yaml")).spec.hostnames)
+    "wizard-duels/0"     = one(yamldecode(file("${local.cloudflare_routes_dir}/wizard-duels.yaml")).spec.hostnames)
   }
 }
 
