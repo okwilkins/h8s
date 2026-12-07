@@ -67,7 +67,7 @@ spec:
                 templateDefaults:
                   initContainers:
                     - name: checkout-excalidraw
-                      image: harbor.okwilkins.dev/docker-hub-cache/alpine/git@sha256:27279f417b0d0f6267fe22468fb12ecc2dd84783e6b44a6642d1c31f61e174b7
+                      image: harbor.okwilkins.dev/docker-hub-cache/alpine/git@sha256:e4b3f90659bd0bb4f68a3ebbefe976ec5d7b65e9299ec7f11448ecb876b719ec
                       imagePullPolicy: IfNotPresent
                       mirrorVolumeMounts: true
                       env:
