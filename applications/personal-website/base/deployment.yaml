@@ -36,7 +36,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: personal-website
-          image: harbor.okwilkins.dev/main/personal-website:2.0.5@sha256:985950967de4d865e53faed235ff523d2754fcf8f9e1592d48a8b78d929f8f5d
+          image: harbor.okwilkins.dev/main/personal-website:2.0.6@sha256:2f0f53fdae28344e0ca1ca1386a40aea25af9cd7eacbee55e894a5fcc30f7327
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
