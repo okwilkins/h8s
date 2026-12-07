@@ -30,7 +30,7 @@ spec:
   templates:
     - name: update
       container:
-        image: harbor.okwilkins.dev/main/readme-badges@sha256:4b2ed7cbe413cf27cc8c60179b6501eed736f485997eb416b754785b4f9df365
+        image: harbor.okwilkins.dev/main/readme-badges@sha256:8d0062d4d28e8c3397e40072faaa414cf1138d9d548222c585558eee6df29397
         imagePullPolicy: IfNotPresent
         command: [/usr/local/bin/update-badges]
         env:
