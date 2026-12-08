@@ -233,6 +233,31 @@ resource "cloudflare_dns_record" "mx_eforward5" {
 # Rulesets
 # ============================================================
 
+resource "cloudflare_ruleset" "http_request_dynamic_redirect" {
+  zone_id = local.cloudflare_zone_id
+  kind    = "zone"
+  name    = "default"
+  phase   = "http_request_dynamic_redirect"
+  rules = [
+    {
+      action      = "redirect"
+      description = "Require HTTPS for Wizard Duels"
+      enabled     = true
+      expression  = "(http.host eq \"${local.cloudflare_http_hosts["wizard-duels/0"]}\" and not ssl)"
+      ref         = "wizard_duels_https"
+      action_parameters = {
+        from_value = {
+          status_code = 308
+          target_url = {
+            expression = "concat(\"https://${local.cloudflare_http_hosts["wizard-duels/0"]}\", http.request.uri.path)"
+          }
+          preserve_query_string = true
+        }
+      }
+    },
+  ]
+}
+
 resource "cloudflare_ruleset" "http_ratelimit" {
   zone_id = local.cloudflare_zone_id
   kind    = "zone"

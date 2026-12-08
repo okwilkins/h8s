@@ -17,6 +17,13 @@ spec:
         - path:
             type: PathPrefix
             value: /
+      filters:
+        # Cloudflare redirects public HTTP before the tunnel forwards requests here
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            set:
+              - name: X-Forwarded-Proto
+                value: https
       backendRefs:
         - name: wizard-duels
           port: 8080
