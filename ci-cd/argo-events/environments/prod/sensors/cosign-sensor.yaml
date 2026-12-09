@@ -78,7 +78,7 @@ spec:
                     - name: image-tag
                       value: ""
                     - name: builder-image
-                      value: harbor.okwilkins.dev/main/image-buildah@sha256:fd3c009ab8423afb6781a499721be308b3e63a96c8fa985faad282b8493c769d
+                      value: harbor.okwilkins.dev/main/image-buildah@sha256:9c9fc72ad39db0e8247f9886de9ccc6f5ad4b9e2065105f164376b6d9dcd027a
                     - name: signer-image
                       value: harbor.okwilkins.dev/main/cosign@sha256:358cca5174587f14c57cc7d148ecca79b0ea6bce8bf3b505ddce8b3856db5df1
                     - name: github-repository
