@@ -27,11 +27,15 @@ spec:
         - name: harbor-credentials
       containers:
         - name: wizard-duels
-          image: harbor.okwilkins.dev/main/wizard-duels@sha256:479df0af7d92a271bdbc35535ed1fbc319f63f6426876a6582950502c777b5bd
+          image: harbor.okwilkins.dev/main/wizard-duels@sha256:8bab2dd22ae56810ed365bcdcea8f72062274dd79c2dff8b7c0dae00cb766797
           imagePullPolicy: IfNotPresent
           args:
             - --listen
             - 127.0.0.1:39060
+            - --arena
+            - observatory-court
+            - --arena-rules
+            - /opt/tools/share/wizard-duels/court.host
             - --web-listen
             - 0.0.0.0:8080
             - --web-root
