@@ -13,7 +13,7 @@ spec:
   sources:
     - repoURL: https://argoproj.github.io/argo-helm
       chart: argo-events
-      targetRevision: 2.4.28
+      targetRevision: 2.4.29
       helm:
         valueFiles:
           - $h8s/ci-cd/argo-events/environments/prod/values.yaml
