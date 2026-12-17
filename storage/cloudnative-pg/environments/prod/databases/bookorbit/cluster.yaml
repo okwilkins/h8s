@@ -47,6 +47,6 @@ spec:
     extensions:
       - name: pgvector
         image:
-          reference: ghcr.io/cloudnative-pg/pgvector:1.0.0-18-trixie@sha256:092fa9ef93058a1be8f7579fb95c07e05c36791a9ea236e5acf3fe7a91279fa6
+          reference: ghcr.io/cloudnative-pg/pgvector:1.0.0-18-trixie@sha256:3169e02de539803cb8ba5ca9d55b454660deab345d5d05a04cf09722c9924113
           pullPolicy: IfNotPresent
   enableSuperuserAccess: false
