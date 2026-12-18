@@ -27,7 +27,7 @@ spec:
         - name: harbor-credentials
       containers:
         - name: wizard-duels
-          image: harbor.okwilkins.dev/main/wizard-duels@sha256:8bab2dd22ae56810ed365bcdcea8f72062274dd79c2dff8b7c0dae00cb766797
+          image: harbor.okwilkins.dev/main/wizard-duels@sha256:d372d71c7f2b7b3f649ae7ea14cc21664f72f04f71d1ddc185f17a29c3fa112a
           imagePullPolicy: IfNotPresent
           args:
             - --listen
@@ -58,8 +58,8 @@ spec:
             periodSeconds: 30
           resources:
             requests:
-              cpu: 100m
-              memory: 32Mi
+              cpu: 50m
+              memory: 5Mi
             limits:
-              cpu: "1"
-              memory: 256Mi
+              cpu: 500m
+              memory: 100Mi
