@@ -11,7 +11,7 @@ metadata:
     argocd.argoproj.io/sync-wave: "-100"
 spec:
   description: Postgres cluster for Forgejo
-  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie@sha256:549fb90bb0f5ec531b2e26fb3181f94f616e57d3e9661437522f0532860672c9
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie@sha256:219bfbb7aba55a5bb19af7e4969aed6c8c88d1b6e86439a38df66ff3ce84fdcd
   imagePullPolicy: IfNotPresent
   instances: 1
   enablePDB: false
