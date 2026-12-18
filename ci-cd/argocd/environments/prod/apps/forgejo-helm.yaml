@@ -13,7 +13,7 @@ spec:
   sources:
     - repoURL: code.forgejo.org/forgejo-helm
       chart: forgejo
-      targetRevision: 17.3.4
+      targetRevision: 17.3.5
       helm:
         releaseName: forgejo
         valueFiles:
