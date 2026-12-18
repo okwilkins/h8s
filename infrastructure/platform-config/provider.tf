@@ -10,7 +10,7 @@ terraform {
     }
     harbor = {
       source  = "goharbor/harbor"
-      version = "3.12.5"
+      version = "3.13.0"
     }
     forgejo = {
       source  = "svalabs/forgejo"
