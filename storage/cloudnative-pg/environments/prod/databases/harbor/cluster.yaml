@@ -9,7 +9,7 @@ metadata:
     app.kubernetes.io/component: database
 spec:
   description: Postgres cluster for Harbor
-  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie@sha256:549fb90bb0f5ec531b2e26fb3181f94f616e57d3e9661437522f0532860672c9
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie@sha256:ab3f69f6704b134a409636e74c0f7f6c6550826511687d9ae720ff0488612da0
   instances: 1
   enablePDB: false
   inheritedMetadata:
