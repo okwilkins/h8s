@@ -49,8 +49,8 @@ spec:
 
       - name: resolve
         container:
-          image: &image harbor.okwilkins.dev/main/crowdsec-waf:v1-amd64
-          imagePullPolicy: Always
+          image: &image harbor.okwilkins.dev/main/crowdsec-waf@sha256:75ebf88987cc9a172ee62ea33c23b9a7473730916728b060466f0a4ff116c295
+          imagePullPolicy: IfNotPresent
           command: [/usr/local/bin/update-waf]
           args: [resolve]
           env:
@@ -76,7 +76,7 @@ spec:
             - name: revision
         container:
           image: *image
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
           command: [/usr/local/bin/update-waf]
           args: [propose]
           env:

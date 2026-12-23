@@ -67,7 +67,7 @@ spec:
                     - name: image-repository
                       value: harbor.okwilkins.dev/main/crowdsec-waf
                     - name: image-tag
-                      value: v1-amd64
+                      value: ""
                     - name: builder-image
                       value: harbor.okwilkins.dev/main/image-buildah@sha256:9c9fc72ad39db0e8247f9886de9ccc6f5ad4b9e2065105f164376b6d9dcd027a
                     - name: signer-image
@@ -85,6 +85,10 @@ spec:
                 dependencyName: push
                 dataKey: body.after
               dest: spec.arguments.parameters.1.value
+            - src:
+                dependencyName: push
+                dataTemplate: "{{ .Input.body.after }}-amd64"
+              dest: spec.arguments.parameters.5.value
       atLeastOnce: true
       retryStrategy:
         steps: 5
