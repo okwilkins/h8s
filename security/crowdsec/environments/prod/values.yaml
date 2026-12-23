@@ -26,7 +26,7 @@ agent:
       # Select the tunnel gateway and only the status codes that crowdsecurity/http-probing counts
       query: |
         log_type:="gateway-access" gateway_namespace:="cloudflare" gateway_name:="cloudflare-gateway" response_code:in("400","403","404")
-        | pack_json fields (cf_connecting_ip_reported, authority, path, response_code, start_time) as _msg
+        | pack_json fields (cf_connecting_ip_reported, authority, path, user_agent, response_code, start_time) as _msg
         | fields _time, _msg
       labels:
         type: cilium-gateway
@@ -97,6 +97,8 @@ agent:
         crowdsecurity/http-wordpress-scan
         crowdsecurity/http-backdoors-attempts
         crowdsecurity/http-path-traversal-probing
+        crowdsecurity/http-cve-probing
+        crowdsecurity/http-bad-user-agent
         crowdsecurity/http-technology-probing
     - name: PARSERS
       value: crowdsecurity/syslog-logs crowdsecurity/dateparse-enrich
@@ -227,6 +229,8 @@ config:
             expression: evt.Meta.http_path
           - parsed: file_name
             expression: last(split(evt.Meta.http_path, '/'))
+          - parsed: http_user_agent
+            expression: JsonExtract(evt.Line.Raw, 'user_agent')
 
           # The upstream probing scenario uses this exact spelling to exclude static assets
           - parsed: static_ressource
@@ -296,6 +300,8 @@ config:
           "crowdsecurity/http-wordpress-scan",
           "crowdsecurity/http-backdoors-attempts",
           "crowdsecurity/http-path-traversal-probing",
+          "crowdsecurity/http-cve-probing",
+          "crowdsecurity/http-bad-user-agent",
           "local/forgejo-history-burst",
           "local/forgejo-history-crawl"
         ]
