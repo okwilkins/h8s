@@ -78,6 +78,9 @@ pod:
     - name: forgejo-client-secret
       secret:
         secretName: authelia-forgejo-client-secret
+    - name: karakeep-client-secret
+      secret:
+        secretName: authelia-karakeep-client-secret
     - name: harbor-client-secret
       secret:
         secretName: authelia-harbor-client-secret
@@ -101,6 +104,9 @@ pod:
       readOnly: true
     - name: forgejo-client-secret
       mountPath: /secrets/forgejo-client-secret
+      readOnly: true
+    - name: karakeep-client-secret
+      mountPath: /secrets/karakeep-client-secret
       readOnly: true
     - name: harbor-client-secret
       mountPath: /secrets/harbor-client-secret
@@ -172,6 +178,12 @@ configMap:
           use: sig
           key:
             path: /secrets/oidc-rsa-key/oidc-rsa-key
+      authorization_policies:
+        karakeep:
+          default_policy: deny
+          rules:
+            - policy: two_factor
+              subject: user:okwilkins
       claims_policies:
         harbor:
           id_token:
@@ -316,6 +328,24 @@ configMap:
             - email
             - groups
           token_endpoint_auth_method: none
+
+        - client_id: karakeep
+          client_name: Karakeep
+          client_secret:
+            path: /secrets/karakeep-client-secret/client-secret-hash
+          public: false
+          authorization_policy: karakeep
+          consent_mode: pre-configured
+          pre_configured_consent_duration: '30 days'
+          require_pkce: true
+          pkce_challenge_method: S256
+          redirect_uris:
+            - https://keep.okwilkins.dev/api/auth/callback/custom
+          scopes:
+            - openid
+            - profile
+            - email
+          token_endpoint_auth_method: client_secret_basic
 
         - client_id: forgejo
           client_name: Forgejo
