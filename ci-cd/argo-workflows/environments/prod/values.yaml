@@ -13,7 +13,7 @@ controller:
       cpu: 5m
       memory: 64Mi
     limits:
-      memory: 96Mi
+      memory: 256Mi
   workflowNamespaces:
     - default
     - argo-workflows
