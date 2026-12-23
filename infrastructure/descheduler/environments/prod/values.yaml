@@ -40,10 +40,11 @@ deschedulerPolicy:
               prometheus:
                 query: >-
                   label_replace(avg_over_time(instance:node_cpu_utilisation:rate5m{job="node-exporter"}[30m]) * on(instance) group_left(nodename) node_uname_info{job="node-exporter"}, "instance", "$1", "nodename", "(.+)")
+            useDeviationThresholds: true
             thresholds:
-              MetricResource: 30
+              MetricResource: 10
             targetThresholds:
-              MetricResource: 50
+              MetricResource: 10
       plugins:
         balance:
           enabled:
