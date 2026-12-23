@@ -1,0 +1,106 @@
+apiVersion: argoproj.io/v1alpha1
+kind: CronWorkflow
+metadata:
+  name: crowdsec-waf
+  namespace: argo-workflows
+  labels:
+    app.kubernetes.io/name: crowdsec-waf
+    app.kubernetes.io/part-of: argo-workflows
+spec:
+  # Every day at 06:00 UTC.
+  schedules: ["0 6 * * *"]
+  timezone: Etc/UTC
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  workflowSpec:
+    entrypoint: update
+    serviceAccountName: argo-workflow
+    imagePullSecrets:
+      - name: harbor-credentials
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 1000
+      runAsGroup: 1000
+      fsGroup: 1000
+      seccompProfile:
+        type: RuntimeDefault
+    synchronization:
+      mutexes:
+        - name: crowdsec-waf
+    activeDeadlineSeconds: 600
+    ttlStrategy:
+      secondsAfterCompletion: 86400
+    podGC:
+      strategy: OnWorkflowSuccess
+      deleteDelayDuration: 10m
+    templates:
+      - name: update
+        steps:
+          - - name: resolve
+              template: resolve
+          - - name: propose
+              template: propose
+              arguments:
+                parameters:
+                  - name: revision
+                    value: "{{steps.resolve.outputs.result}}"
+
+      - name: resolve
+        container:
+          image: &image harbor.okwilkins.dev/main/crowdsec-waf:v1-amd64
+          imagePullPolicy: Always
+          command: [/usr/local/bin/update-waf]
+          args: [resolve]
+          env:
+            - &hub
+              name: CROWDSEC_HUB_REPOSITORY
+              value: crowdsecurity/hub
+          securityContext: &security
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources: &resources
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+
+      - name: propose
+        inputs:
+          parameters:
+            - name: revision
+        container:
+          image: *image
+          imagePullPolicy: Always
+          command: [/usr/local/bin/update-waf]
+          args: [propose]
+          env:
+            - *hub
+            - name: CROWDSEC_HUB_REVISION
+              value: "{{inputs.parameters.revision}}"
+            - name: GITHUB_REPOSITORY
+              value: okwilkins/h8s
+            - name: GITHUB_BRANCH
+              value: automation/crowdsec-waf
+            - name: GITHUB_FILE
+              value: infrastructure/platform-config/crowdsec-waf.json
+            - name: GITHUB_PR_TITLE
+              value: "chore(cloudflare): update CrowdSec WAF signatures"
+            - name: GITHUB_TOKEN_FILE
+              value: /var/run/secrets/github/token
+          securityContext: *security
+          resources: *resources
+          volumeMounts:
+            - name: github-token
+              mountPath: /var/run/secrets/github
+              readOnly: true
+        volumes:
+          - name: github-token
+            secret:
+              secretName: github-readme-badges
+              defaultMode: 0440
