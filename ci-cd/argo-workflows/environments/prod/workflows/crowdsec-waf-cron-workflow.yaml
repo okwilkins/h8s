@@ -49,7 +49,7 @@ spec:
 
       - name: resolve
         container:
-          image: &image harbor.okwilkins.dev/main/crowdsec-waf@sha256:75ebf88987cc9a172ee62ea33c23b9a7473730916728b060466f0a4ff116c295
+          image: &image harbor.okwilkins.dev/main/crowdsec-waf@sha256:a0207e4ac24e8d5bbdd9555284e44afb5607c9d881532ab4ddf84b4e31c648e7
           imagePullPolicy: IfNotPresent
           command: [/usr/local/bin/update-waf]
           args: [resolve]
