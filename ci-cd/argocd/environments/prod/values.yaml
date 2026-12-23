@@ -21,6 +21,10 @@ configs:
   params:
     server.insecure: true
   cm:
+    # The deployment-history admission policy caps rollback history.
+    resource.customizations.ignoreDifferences.apps_Deployment: |
+      jsonPointers:
+        - /spec/revisionHistoryLimit
     url: https://argocd.okwilkins.dev
     admin.enabled: "false"
     oidc.config: |
