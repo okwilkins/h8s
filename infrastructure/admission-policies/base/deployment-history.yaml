@@ -1,0 +1,33 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicy
+metadata:
+  name: deployment-history
+  labels:
+    app.kubernetes.io/name: deployment-history
+    app.kubernetes.io/part-of: admission-policies
+spec:
+  failurePolicy: Ignore
+  reinvocationPolicy: IfNeeded
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["apps"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["deployments"]
+  matchConditions:
+    - name: exceeds-history-limit
+      expression: "!has(object.spec.revisionHistoryLimit) || object.spec.revisionHistoryLimit > 2"
+  mutations:
+    - patchType: ApplyConfiguration
+      applyConfiguration:
+        expression: "Object{spec: Object.spec{revisionHistoryLimit: 2}}"
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicyBinding
+metadata:
+  name: deployment-history
+  labels:
+    app.kubernetes.io/name: deployment-history
+    app.kubernetes.io/part-of: admission-policies
+spec:
+  policyName: deployment-history
