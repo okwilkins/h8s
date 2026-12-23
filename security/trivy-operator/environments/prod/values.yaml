@@ -36,7 +36,7 @@ trivy:
   timeout: 10m0s
   resources:
     limits:
-      cpu: 250m
+      cpu: null
 
 nodeCollector:
   # Talos does not use systemd. Omit those mounts to avoid errors on its read-only root filesystem.

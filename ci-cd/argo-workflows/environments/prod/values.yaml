@@ -8,6 +8,12 @@ workflow:
     create: true
 singleNamespace: false
 controller:
+  resources:
+    requests:
+      cpu: 5m
+      memory: 64Mi
+    limits:
+      memory: 96Mi
   workflowNamespaces:
     - default
     - argo-workflows
@@ -17,6 +23,12 @@ controller:
     enabled: true
 
 server:
+  resources:
+    requests:
+      cpu: 5m
+      memory: 128Mi
+    limits:
+      memory: 160Mi
   authModes:
     - sso
     - client

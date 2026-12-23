@@ -1,6 +1,20 @@
 # https://artifacthub.io/packages/helm/hashicorp/vault/0.34.1?modal=values
 
+injector:
+  resources:
+    requests:
+      cpu: 5m
+      memory: 48Mi
+    limits:
+      memory: 80Mi
+
 server:
+  resources:
+    requests:
+      cpu: 60m
+      memory: 352Mi
+    limits:
+      memory: 1Gi
   dataStorage:
     storageClass: longhorn-encrypted
   standalone:

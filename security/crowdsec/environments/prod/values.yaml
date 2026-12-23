@@ -124,6 +124,7 @@ agent:
       cpu: 100m
       memory: 128Mi
     limits:
+      cpu: null
       memory: 512Mi
 
 lapi:
@@ -158,6 +159,7 @@ lapi:
       cpu: 100m
       memory: 128Mi
     limits:
+      cpu: null
       memory: 512Mi
 
 config:

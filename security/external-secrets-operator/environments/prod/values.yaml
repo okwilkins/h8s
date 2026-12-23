@@ -6,3 +6,23 @@ serviceMonitor:
 grafanaDashboard:
   namespace: monitoring
   enabled: true
+resources:
+  requests:
+    cpu: 5m
+    memory: 80Mi
+  limits:
+    memory: 112Mi
+certController:
+  resources:
+    requests:
+      cpu: 5m
+      memory: 320Mi
+    limits:
+      memory: 416Mi
+webhook:
+  resources:
+    requests:
+      cpu: 5m
+      memory: 80Mi
+    limits:
+      memory: 320Mi
