@@ -52,6 +52,7 @@ Most importantly: ***I find it fun!*** It keeps me excited and hungry at work an
 │   ├── argocd                      | GitOps CD for Kubernetes resources.
 │   └── renovate                    | Automated dependency updates.
 ├── images                          | Images that are built and used in various projects.
+│   └── crowdsec-waf                | Proposes Cloudflare WAF signature updates from CrowdSec.
 ├── infrastructure                  | 8-stage Terraform pipeline for cluster bootstrapping from bare metal via Proxmox and Talos + platform configuration.
 │   └── descheduler                 | Automatically rebalance pods across cluster nodes.
 ├── namespaces                      | Holds all namespaces for the cluster.
