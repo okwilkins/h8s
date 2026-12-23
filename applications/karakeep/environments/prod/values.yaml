@@ -60,7 +60,7 @@ controllers:
           OAUTH_ALLOW_DANGEROUS_EMAIL_ACCOUNT_LINKING: "false"
           DISABLE_PASSWORD_AUTH: "true"
           # Authelia only admits okwilkins. Allow the first OAuth login to create the account.
-          DISABLE_SIGNUPS: "false"
+          DISABLE_SIGNUPS: "true"
           OPENAI_BASE_URL: https://generativelanguage.googleapis.com/v1beta
           INFERENCE_TEXT_MODEL: gemini-3.5-flash-lite
           INFERENCE_IMAGE_MODEL: gemini-3.5-flash-lite
