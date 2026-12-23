@@ -10,7 +10,10 @@ spec:
   podSelector:
     matchLabels:
       app.kubernetes.io/instance: karakeep
-      app.kubernetes.io/name: meilisearch
+    matchExpressions:
+      - key: app.kubernetes.io/component
+        operator: In
+        values: [chrome, search-engine]
   policyTypes:
     - Ingress
   ingress:

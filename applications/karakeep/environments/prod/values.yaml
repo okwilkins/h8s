@@ -67,8 +67,9 @@ controllers:
           INFERENCE_ENABLE_AUTO_TAGGING: "true"
           INFERENCE_ENABLE_AUTO_SUMMARIZATION: "true"
           CRAWLER_NUM_WORKERS: "1"
-          BROWSER_WEB_URL: null
-          CRAWLER_STORE_SCREENSHOT: "false"
+          CRAWLER_STORE_SCREENSHOT: "true"
+          CRAWLER_FULL_PAGE_ARCHIVE: "true"
+          CRAWLER_FULL_PAGE_ARCHIVE_MAX_SIZE_MB: "20"
         securityContext:
           # The image runs s6 under /run and writes Next.js caches as uid 1000.
           allowPrivilegeEscalation: false
@@ -83,13 +84,26 @@ controllers:
             memory: 256Mi
           limits:
             memory: 1Gi
-  chrome: null
-
-service:
-  chrome: null
+  chrome:
+    pod:
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+    containers:
+      chrome:
+        image:
+          repository: harbor.okwilkins.dev/ghcr-cache/karakeep-app/karakeep-chrome
+          tag: 159.0.8154.112-r1
+          pullPolicy: IfNotPresent
+        resources:
+          requests:
+            cpu: 25m
+            memory: 256Mi
+          limits:
+            cpu: null
+            memory: 1Gi
 
 persistence:
-  chrome-tmp: null
   oidc-ca:
     type: secret
     name: keep-okwilkins-dev-tls
