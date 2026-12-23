@@ -12,6 +12,8 @@ spec:
       chart: authelia
       targetRevision: 0.11.23
       helm:
+        # Helm rejects the chart's external reference to charts.authelia.com/definitions.json.
+        skipSchemaValidation: true
         valueFiles:
           - $h8s/security/authelia/environments/prod/values.yaml
     - repoURL: https://github.com/okwilkins/h8s
