@@ -288,6 +288,38 @@ resource "cloudflare_ruleset" "http_request_firewall_custom" {
   phase   = "http_request_firewall_custom"
   rules = [
     {
+      action      = "block"
+      description = "Block scanner paths on the personal website"
+      enabled     = true
+      expression = trimspace(<<-EOT
+        http.host in {"${local.cloudflare_http_hosts["personal-website/0"]}" "${local.cloudflare_http_hosts["personal-website/1"]}"} and (
+          http.request.uri.path wildcard "*.php*" or
+          http.request.uri.path wildcard "*/wp-*" or
+          http.request.uri.path wildcard "*/wp/*" or
+          http.request.uri.path wildcard "*/wordpress*" or
+          http.request.uri.path wildcard "/metrics/*" or
+          http.request.uri.path wildcard "*.env" or
+          http.request.uri.path wildcard "*.env.*" or
+          http.request.uri.path wildcard "*/config.json" or
+          http.request.uri.path wildcard "*/web.config" or
+          http.request.uri.path wildcard "*/composer.json" or
+          http.request.uri.path wildcard "*/composer.lock" or
+          http.request.uri.path wildcard "*/database.yml" or
+          http.request.uri.path wildcard "*credentials.json" or
+          http.request.uri.path wildcard "/admin/*" or
+          http.request.uri.path wildcard "/phpmyadmin/*" or
+          lower(http.request.uri.path) in {"/wp" "/metrics" "/admin" "/phpmyadmin"} or
+          (
+            http.request.uri.path contains "/." and
+            not (lower(http.request.uri.path) eq "/.well-known" or http.request.uri.path wildcard "/.well-known/*")
+          ) or
+          http.request.uri.path wildcard "/*/.*"
+        )
+      EOT
+      )
+      ref = "block_personal_website_scanners"
+    },
+    {
       action      = "managed_challenge"
       description = "Ban Bots Looking at .env"
       enabled     = true
