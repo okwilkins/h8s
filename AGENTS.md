@@ -141,6 +141,7 @@ When wanting to do this, prompt the user to git commit and push. Never Git commi
 │   └── renovate                    | Automated dependency updates.
 ├── images                          | Images that are built and used in various projects.
 ├── infrastructure                  | 8-stage Terraform pipeline for cluster bootstrapping from bare metal via Proxmox and Talos + platform configuration.
+│   └── descheduler                 | Automatically rebalance pods across cluster nodes.
 ├── namespaces                      | Holds all namespaces for the cluster.
 ├── networking
 │   ├── cert-manager                | Certificate controller for the self-hosted certificate authority.
