@@ -15,6 +15,7 @@ resources:
   - ./wizard-duels-namespace.yaml
   - ./external-secrets-namespace.yaml
   - ./forgejo-namespace.yaml
+  - ./karakeep-namespace.yaml
   - ./harbor-namespace.yaml
   - ./longhorn-system-namespace.yaml
   - ./mazanoke-namespace.yaml

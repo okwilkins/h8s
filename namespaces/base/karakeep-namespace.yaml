@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: karakeep
+  labels:
+    name: karakeep
+    app.kubernetes.io/name: karakeep
+    app.kubernetes.io/part-of: karakeep
+    harbor-image-pulls: "true"
