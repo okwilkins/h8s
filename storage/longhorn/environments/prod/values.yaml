@@ -21,6 +21,7 @@ longhornGlobalManager:
       memory: 256Mi
 
 defaultSettings:
+  concurrentAutomaticEngineUpgradePerNodeLimit: 1
   # CSI working set reached 1113Mi and total memory including cache reached 6101Mi.
   systemManagedCSIComponentsResourceLimits: >-
     {
