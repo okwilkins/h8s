@@ -35,9 +35,9 @@ agent:
       mode: tail
       url: http://victoria-logs-victoria-logs-single-server.monitoring.svc.cluster.local:9428
       # Both gateways serve some of the same hosts
-      # Select the tunnel gateway and only the status codes that crowdsecurity/http-probing counts
+      # Let each HTTP scenario decide which response codes to inspect.
       query: |
-        log_type:="gateway-access" gateway_namespace:="cloudflare" gateway_name:="cloudflare-gateway" response_code:in("400","403","404")
+        log_type:="gateway-access" gateway_namespace:="cloudflare" gateway_name:="cloudflare-gateway"
         | pack_json fields (cf_connecting_ip_reported, authority, path, user_agent, response_code, start_time) as _msg
         | fields _time, _msg
       labels:
