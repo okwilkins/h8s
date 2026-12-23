@@ -1,0 +1,55 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: crowdsec-hub-refresh
+  namespace: crowdsec
+  labels:
+    app.kubernetes.io/name: crowdsec-hub-refresh
+    app.kubernetes.io/part-of: crowdsec
+spec:
+  # Every Sunday at 03:00 UTC
+  schedule: "0 3 * * 0"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 600
+      backoffLimit: 0
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: crowdsec-hub-refresh
+            app.kubernetes.io/part-of: crowdsec
+        spec:
+          serviceAccountName: crowdsec-hub-refresh
+          restartPolicy: Never
+          imagePullSecrets:
+            - name: harbor-credentials
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: refresh
+              image: harbor.okwilkins.dev/docker-hub-cache/alpine/kubectl:1.37.3@sha256:f714d6be62239c0c682e8b8a5c389d0c735c0b2b09cb1fe56b0cea476e782961
+              imagePullPolicy: IfNotPresent
+              command: ["/bin/sh", "-ec"]
+              args:
+                - |
+                  kubectl rollout restart deployment/crowdsec-agent
+                  kubectl rollout status deployment/crowdsec-agent --timeout=8m
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  memory: 128Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]

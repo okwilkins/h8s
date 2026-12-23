@@ -18,6 +18,18 @@ agent:
   isDeployment: true
   hostVarLog: false
 
+  # The image runs Hub update and upgrade only when it detects these mounts.
+  extraVolumes:
+    - name: agent-hub
+      emptyDir: {}
+    - name: agent-data
+      emptyDir: {}
+  extraVolumeMounts:
+    - name: agent-hub
+      mountPath: /etc/crowdsec/hub
+    - name: agent-data
+      mountPath: /var/lib/crowdsec/data
+
   additionalAcquisition:
     - source: victorialogs
       mode: tail

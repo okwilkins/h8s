@@ -7,5 +7,6 @@ resources:
   - secrets/crowdsec-summary-analytics.yaml
   - bouncer
   - daily-summary
+  - hub-refresh
   - crowdsec-db-pvc.yaml
   - crowdsec-config-pvc.yaml
