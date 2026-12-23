@@ -77,7 +77,7 @@ locals {
   version_inputs = {
     for path, fields in local.kv_credentials : path => (
       contains(keys(local.hash_sources), path)
-      ? jsonencode([fields, local.hash_sources[path].password, terraform_data.hash_settings.input[path]])
+      ? jsonencode([fields, local.hash_sources[path].password, local.hash_settings[path]])
       : jsonencode(fields)
     )
   }
