@@ -25,15 +25,18 @@ deschedulerPolicy:
           args:
             nodeFit: true
             minPodAge: 1h
+            labelSelector:
+              matchExpressions:
+                - key: cnpg.io/cluster
+                  operator: DoesNotExist
             podProtections:
               defaultDisabled:
                 - PodsWithLocalStorage
-              extraEnabled:
-                - PodsWithPVC
         - name: LowNodeUtilization
           args:
             evictableNamespaces:
               exclude:
+                - authelia
                 - vault
             metricsUtilization:
               source: Prometheus
