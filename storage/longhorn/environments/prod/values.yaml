@@ -4,6 +4,35 @@ defaultBackupStore:
   backupTarget: s3://h8s-longhorn-backups@eu-central-003/
   backupTargetCredentialSecret: longhorn-b2
 
+longhornManager:
+  resources:
+    requests:
+      cpu: 275m
+      memory: 768Mi
+    limits:
+      memory: 1536Mi
+
+longhornGlobalManager:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 192Mi
+    limits:
+      memory: 256Mi
+
+defaultSettings:
+  # CSI working set reached 1113Mi and total memory including cache reached 6101Mi.
+  systemManagedCSIComponentsResourceLimits: >-
+    {
+      "csi-attacher": {"requests": {"cpu": "5m", "memory": "112Mi"}, "limits": {"memory": "128Mi"}},
+      "csi-provisioner": {"requests": {"cpu": "5m", "memory": "64Mi"}, "limits": {"memory": "96Mi"}},
+      "csi-resizer": {"requests": {"cpu": "5m", "memory": "80Mi"}, "limits": {"memory": "96Mi"}},
+      "csi-snapshotter": {"requests": {"cpu": "5m", "memory": "96Mi"}, "limits": {"memory": "128Mi"}},
+      "longhorn-csi-plugin": {"requests": {"cpu": "5m", "memory": "48Mi"}, "limits": {"memory": "7Gi"}},
+      "node-driver-registrar": {"requests": {"cpu": "5m", "memory": "48Mi"}, "limits": {"memory": "64Mi"}},
+      "longhorn-liveness-probe": {"requests": {"cpu": "5m", "memory": "48Mi"}, "limits": {"memory": "64Mi"}}
+    }
+
 persistence:
   defaultClass: false
   reclaimPolicy: Retain

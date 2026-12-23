@@ -1,10 +1,16 @@
-# https://github.com/prometheus-community/helm-charts/blob/kube-prometheus-stack-92.16.0/charts/kube-prometheus-stack/values.yaml
+# https://github.com/prometheus-community/helm-charts/blob/kube-prometheus-stack-96.7.0/charts/kube-prometheus-stack/values.yaml
 
 namespaceOverride: monitoring
 # Cilium replaces kube-proxy.
 kubeProxy:
   enabled: false
 kube-state-metrics:
+  resources:
+    requests:
+      cpu: 5m
+      memory: 80Mi
+    limits:
+      memory: 128Mi
   # Avoid cluster-wide Secret access
   # This will mean that global/namespace dashboard panels omit Secret counts.
   collectorsExclude:
@@ -12,8 +18,43 @@ kube-state-metrics:
   # Exclude Vault from Longhorn backup alerts, as it uses native Raft backups.
   metricLabelsAllowlist:
     - persistentvolumeclaims=[recurring-job-group.longhorn.io/encrypted-backup,recurring-job-group.longhorn.io/encrypted-backup-daily]
+prometheus-node-exporter:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 48Mi
+    limits:
+      memory: 64Mi
+prometheusOperator:
+  resources:
+    requests:
+      cpu: 5m
+      memory: 128Mi
+    limits:
+      memory: 192Mi
+  admissionWebhooks:
+    patch:
+      resources:
+        requests:
+          cpu: 5m
+          memory: 32Mi
+        limits:
+          memory: 64Mi
+  prometheusConfigReloader:
+    resources:
+      requests:
+        cpu: 5m
+        memory: 64Mi
+      limits:
+        memory: 96Mi
 prometheus:
   prometheusSpec:
+    resources:
+      requests:
+        cpu: 175m
+        memory: 2816Mi
+      limits:
+        memory: 8Gi
     securityContext:
       fsGroupChangePolicy: OnRootMismatch
     # Stops the need to have to specify release tags
@@ -43,6 +84,12 @@ prometheus:
               storage: 20Gi
 alertmanager:
   alertmanagerSpec:
+    resources:
+      requests:
+        cpu: 5m
+        memory: 200Mi
+      limits:
+        memory: 256Mi
     useExistingSecret: true
     configSecret: alertmanager-telegram
     securityContext:

@@ -28,6 +28,12 @@ spec:
         - name: excalidraw
           image: harbor.okwilkins.dev/main/excalidraw@sha256:c383d682163f575b11391c8e3ffbe6d01d880d2a6ed206752f8751c25f05d179
           imagePullPolicy: Always
+          resources:
+            requests:
+              cpu: 5m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
           ports:
             - name: http
               containerPort: 80

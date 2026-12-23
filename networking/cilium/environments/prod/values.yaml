@@ -40,7 +40,23 @@ MTU: 1450
 pmtuDiscovery:
   enabled: true
   packetizationLayerPMTUDMode: always
-# -- resources & limits for the agent init containers
+cni:
+  resources:
+    limits:
+      cpu: null
+resources:
+  requests:
+    cpu: 175m
+    memory: 832Mi
+  limits:
+    memory: 1536Mi
+envoy:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 256Mi
+    limits:
+      memory: 512Mi
 securityContext:
   capabilities:
     # -- Capabilities for the `cilium-agent` container
@@ -139,8 +155,28 @@ prometheus:
 hubble:
   relay:
     enabled: true
+    resources:
+      requests:
+        cpu: 5m
+        memory: 112Mi
+      limits:
+        memory: 128Mi
   ui:
     enabled: true
+    backend:
+      resources:
+        requests:
+          cpu: 5m
+          memory: 96Mi
+        limits:
+          memory: 128Mi
+    frontend:
+      resources:
+        requests:
+          cpu: 5m
+          memory: 32Mi
+        limits:
+          memory: 64Mi
   metrics:
     enabled:
       - dns:query;ignoreAAAA
@@ -155,6 +191,12 @@ hubble:
       enabled: true
       namespace: monitoring
 operator:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
   prometheus:
     enabled: true
     serviceMonitor:

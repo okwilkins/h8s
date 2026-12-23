@@ -30,6 +30,12 @@ spec:
         - name: chhoto-url
           image: harbor.okwilkins.dev/docker-hub-cache/sintan1729/chhoto-url:7.11.14
           imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: 5m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
           # Read more here: https://github.com/SinTan1729/chhoto-url/blob/main/INSTALLATION.md
           env:
             - name: CHHOTO_DB_URL

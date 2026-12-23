@@ -39,11 +39,23 @@ configs:
     policy.csv: |
       g, admins, role:admin
 controller:
+  resources:
+    requests:
+      cpu: 175m
+      memory: 2304Mi
+    limits:
+      memory: 4608Mi
   metrics:
     enabled: true
     serviceMonitor:
       enabled: true
 server:
+  resources:
+    requests:
+      cpu: 5m
+      memory: 256Mi
+    limits:
+      memory: 384Mi
   # As HTTPS is dealt with with Cloudflared, internally use HTTP
   extraArgs:
     - --insecure
@@ -52,24 +64,57 @@ server:
     serviceMonitor:
       enabled: true
 repoServer:
+  # The copyutil init container inherits these resources.
+  resources:
+    requests:
+      cpu: 15m
+      memory: 96Mi
+    limits:
+      memory: 384Mi
   metrics:
     enabled: true
     serviceMonitor:
       enabled: true
 applicationSet:
+  resources:
+    requests:
+      cpu: 5m
+      memory: 80Mi
+    limits:
+      memory: 256Mi
   metrics:
     enabled: true
     serviceMonitor:
       enabled: true
 redis:
+  resources:
+    requests:
+      cpu: 5m
+      memory: 32Mi
+    limits:
+      memory: 64Mi
   metrics:
     enabled: true
     serviceMonitor:
       enabled: true
+redisSecretInit:
+  # Startup budget for the short-lived Job with no usage samples.
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
 dex:
   # ArgoCD authenticates directly with Authelia.
   enabled: false
 notifications:
+  resources:
+    requests:
+      cpu: 5m
+      memory: 64Mi
+    limits:
+      memory: 96Mi
   metrics:
     enabled: true
     serviceMonitor:

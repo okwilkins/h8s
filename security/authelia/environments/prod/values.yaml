@@ -16,6 +16,12 @@ secret:
 pod:
   kind: Deployment
   replicas: 1
+  resources:
+    requests:
+      cpu: 5m
+      memory: 80Mi
+    limits:
+      memory: 192Mi
   securityContext:
     pod:
       fsGroup: 1000
