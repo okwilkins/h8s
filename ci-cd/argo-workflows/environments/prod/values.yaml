@@ -12,8 +12,6 @@ controller:
     requests:
       cpu: 5m
       memory: 64Mi
-    limits:
-      memory: 256Mi
   workflowNamespaces:
     - default
     - argo-workflows
@@ -27,8 +25,6 @@ server:
     requests:
       cpu: 5m
       memory: 128Mi
-    limits:
-      memory: 160Mi
   authModes:
     - sso
     - client

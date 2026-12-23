@@ -6,8 +6,6 @@ resources:
   requests:
     cpu: 10m
     memory: 80Mi
-  limits:
-    memory: 128Mi
 rbac:
   useClusterRole: false
 serviceMonitor:

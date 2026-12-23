@@ -14,26 +14,18 @@ resources:
   requests:
     cpu: 5m
     memory: 160Mi
-  limits:
-    memory: 192Mi
 cainjector:
   resources:
     requests:
       cpu: 5m
       memory: 224Mi
-    limits:
-      memory: 288Mi
 webhook:
   resources:
     requests:
       cpu: 5m
       memory: 96Mi
-    limits:
-      memory: 128Mi
 startupapicheck:
   resources:
     requests:
       cpu: 5m
       memory: 32Mi
-    limits:
-      memory: 64Mi

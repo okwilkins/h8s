@@ -18,8 +18,6 @@ spec:
             requests:
               cpu: 10m
               memory: 80Mi
-            limits:
-              memory: 128Mi
   destination:
     server: https://kubernetes.default.svc
     namespace: cnpg-system

@@ -48,15 +48,11 @@ resources:
   requests:
     cpu: 175m
     memory: 832Mi
-  limits:
-    memory: 1536Mi
 envoy:
   resources:
     requests:
       cpu: 10m
       memory: 256Mi
-    limits:
-      memory: 512Mi
 securityContext:
   capabilities:
     # -- Capabilities for the `cilium-agent` container
@@ -159,8 +155,6 @@ hubble:
       requests:
         cpu: 5m
         memory: 112Mi
-      limits:
-        memory: 128Mi
   ui:
     enabled: true
     backend:
@@ -168,15 +162,11 @@ hubble:
         requests:
           cpu: 5m
           memory: 96Mi
-        limits:
-          memory: 128Mi
     frontend:
       resources:
         requests:
           cpu: 5m
           memory: 32Mi
-        limits:
-          memory: 64Mi
   metrics:
     enabled:
       - dns:query;ignoreAAAA
@@ -195,8 +185,6 @@ operator:
     requests:
       cpu: 10m
       memory: 128Mi
-    limits:
-      memory: 256Mi
   prometheus:
     enabled: true
     serviceMonitor:

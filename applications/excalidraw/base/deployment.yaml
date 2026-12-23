@@ -32,8 +32,6 @@ spec:
             requests:
               cpu: 5m
               memory: 32Mi
-            limits:
-              memory: 64Mi
           ports:
             - name: http
               containerPort: 80

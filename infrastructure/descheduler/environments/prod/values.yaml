@@ -10,7 +10,7 @@ resources:
     memory: 128Mi
   limits:
     cpu: null
-    memory: 256Mi
+    memory: null
 
 deschedulerPolicy:
   maxNoOfPodsToEvictTotal: 1

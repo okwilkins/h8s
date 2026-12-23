@@ -42,8 +42,6 @@ spec:
             requests:
               cpu: 5m
               memory: 48Mi
-            limits:
-              memory: 96Mi
           livenessProbe:
             httpGet:
               # Cloudflared has a /ready endpoint which returns 200 if and only if

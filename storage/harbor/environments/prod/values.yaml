@@ -39,44 +39,32 @@ nginx:
     requests:
       cpu: 5m
       memory: 32Mi
-    limits:
-      memory: 96Mi
 portal:
   resources:
     requests:
       cpu: 5m
       memory: 32Mi
-    limits:
-      memory: 64Mi
 core:
   resources:
     requests:
       cpu: 5m
       memory: 96Mi
-    limits:
-      memory: 256Mi
 jobservice:
   resources:
     requests:
       cpu: 5m
       memory: 48Mi
-    limits:
-      memory: 128Mi
 registry:
   registry:
     resources:
       requests:
         cpu: 10m
         memory: 48Mi
-      limits:
-        memory: 2Gi
   controller:
     resources:
       requests:
         cpu: 5m
         memory: 32Mi
-      limits:
-        memory: 64Mi
 trivy:
   resources:
     limits:
@@ -87,12 +75,8 @@ redis:
       requests:
         cpu: 5m
         memory: 32Mi
-      limits:
-        memory: 64Mi
 exporter:
   resources:
     requests:
       cpu: 5m
       memory: 48Mi
-    limits:
-      memory: 64Mi
