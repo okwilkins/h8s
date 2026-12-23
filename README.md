@@ -42,6 +42,7 @@ Most importantly: ***I find it fun!*** It keeps me excited and hungry at work an
 │   ├── chhoto-url                  | Self-hosted URL shortener.
 │   ├── excalidraw                  | Self-hosted Excalidraw.
 │   ├── forgejo                     | Self-hosted Git hosting.
+│   ├── karakeep                    | Bookmark search and webpage archiving.
 │   ├── mazanoke                    | Browser-based image optimizer.
 │   ├── personal-website            | My website at okwilkins.dev.
 │   ├── searxng                     | Privacy-focused metasearch engine.
