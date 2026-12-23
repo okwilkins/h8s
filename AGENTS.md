@@ -142,6 +142,7 @@ When wanting to do this, prompt the user to git commit and push. Never Git commi
 ├── images                          | Images that are built and used in various projects.
 │   └── crowdsec-waf                | Proposes Cloudflare WAF signature updates from CrowdSec.
 ├── infrastructure                  | 8-stage Terraform pipeline for cluster bootstrapping from bare metal via Proxmox and Talos + platform configuration.
+│   ├── admission-policies          | Kubernetes admission policies for the cluster.
 │   └── descheduler                 | Automatically rebalance pods across cluster nodes.
 ├── namespaces                      | Holds all namespaces for the cluster.
 ├── networking
