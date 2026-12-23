@@ -90,7 +90,14 @@ agent:
     - name: COLLECTIONS
       value: LePresidente/authelia LePresidente/harbor LePresidente/grafana
     - name: SCENARIOS
-      value: crowdsecurity/http-probing
+      value: >-
+        crowdsecurity/http-probing
+        crowdsecurity/http-sensitive-files
+        crowdsecurity/http-admin-interface-probing
+        crowdsecurity/http-wordpress-scan
+        crowdsecurity/http-backdoors-attempts
+        crowdsecurity/http-path-traversal-probing
+        crowdsecurity/http-technology-probing
     - name: PARSERS
       value: crowdsecurity/syslog-logs crowdsecurity/dateparse-enrich
 
@@ -216,6 +223,10 @@ config:
             expression: JsonExtract(evt.Line.Raw, 'response_code')
           - meta: http_path
             expression: JsonExtract(evt.Line.Raw, 'path')
+          - parsed: request
+            expression: evt.Meta.http_path
+          - parsed: file_name
+            expression: last(split(evt.Meta.http_path, '/'))
 
           # The upstream probing scenario uses this exact spelling to exclude static assets
           - parsed: static_ressource
@@ -278,7 +289,16 @@ config:
     filters:
       - >-
         Alert.Remediation == true && Alert.GetScope() == "Ip" &&
-        Alert.Scenario in ["crowdsecurity/http-probing", "local/forgejo-history-burst", "local/forgejo-history-crawl"]
+        Alert.Scenario in [
+          "crowdsecurity/http-probing",
+          "crowdsecurity/http-sensitive-files",
+          "crowdsecurity/http-admin-interface-probing",
+          "crowdsecurity/http-wordpress-scan",
+          "crowdsecurity/http-backdoors-attempts",
+          "crowdsecurity/http-path-traversal-probing",
+          "local/forgejo-history-burst",
+          "local/forgejo-history-crawl"
+        ]
 
     decisions:
       - type: ban
