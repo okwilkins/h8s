@@ -10,9 +10,14 @@ Redeliver the GitHub push webhook that added the image.
 To regenerate the OpenTofu input without GitHub credentials, run from the repository root:
 
 ```sh
-nix develop path:./images/crowdsec-waf
-export CROWDSEC_HUB_REVISION=$(python images/crowdsec-waf/update-waf.py resolve)
-output=infrastructure/platform-config/crowdsec-waf.json
-python images/crowdsec-waf/update-waf.py generate > "$output.tmp" &&
+nix develop path:./images/crowdsec-waf -c bash -eu -c '
+  script=images/crowdsec-waf/update-waf.py
+  output=infrastructure/platform-config/crowdsec-waf.json
+
+  CROWDSEC_HUB_REVISION=$(python "$script" resolve)
+  export CROWDSEC_HUB_REVISION
+
+  python "$script" generate > "$output.tmp"
   mv "$output.tmp" "$output"
+'
 ```
