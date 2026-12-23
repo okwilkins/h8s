@@ -7,10 +7,12 @@ Review the diff before applying the change through OpenTofu.
 For the first build, wait for Argo CD to sync the [image sensor](../../ci-cd/argo-events/environments/prod/sensors/crowdsec-waf-image-sensor.yaml).
 Redeliver the GitHub push webhook that added the image.
 
-To preview the next snapshot without GitHub credentials, run from the repository root:
+To regenerate the OpenTofu input without GitHub credentials, run from the repository root:
 
 ```sh
 nix develop path:./images/crowdsec-waf
 export CROWDSEC_HUB_REVISION=$(python images/crowdsec-waf/update-waf.py resolve)
-python images/crowdsec-waf/update-waf.py generate
+output=infrastructure/platform-config/crowdsec-waf.json
+python images/crowdsec-waf/update-waf.py generate > "$output.tmp" &&
+  mv "$output.tmp" "$output"
 ```
