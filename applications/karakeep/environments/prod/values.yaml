@@ -1,0 +1,122 @@
+# https://github.com/karakeep-app/helm-charts/blob/karakeep-0.36.0/charts/karakeep/values.yaml
+
+applicationProtocol: https
+applicationHost: keep.okwilkins.dev
+
+ingress:
+  karakeep:
+    enabled: false
+
+secrets:
+  karakeep:
+    enabled: false
+  # Chart 0.36.0 spells its generated secret key this way.
+  meilesearch:
+    enabled: false
+
+defaultPodOptions:
+  automountServiceAccountToken: false
+  imagePullSecrets:
+    - name: harbor-credentials
+
+controllers:
+  karakeep:
+    replicas: 1
+    pod:
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+    statefulset:
+      volumeClaimTemplates:
+        - name: data
+          storageClass: longhorn-encrypted
+          accessMode: ReadWriteOnce
+          size: 50Gi
+          labels:
+            recurring-job.longhorn.io/source: enabled
+            recurring-job-group.longhorn.io/encrypted-backup: enabled
+          globalMounts:
+            - path: /data
+    containers:
+      karakeep:
+        image:
+          repository: harbor.okwilkins.dev/ghcr-cache/karakeep-app/karakeep
+          pullPolicy: IfNotPresent
+        envFrom:
+          - secretRef:
+              name: karakeep
+          - secretRef:
+              name: karakeep-meilisearch
+        env:
+          NODE_EXTRA_CA_CERTS: /etc/oidc/ca.crt
+          OAUTH_PROVIDER_NAME: Authelia
+          OAUTH_CLIENT_ID: karakeep
+          OAUTH_WELLKNOWN_URL: https://auth.okwilkins.dev/.well-known/openid-configuration
+          OAUTH_SCOPE: openid profile email
+          OAUTH_TOKEN_ENDPOINT_AUTH_METHOD: client_secret_basic
+          OAUTH_AUTO_REDIRECT: "true"
+          OAUTH_ALLOW_DANGEROUS_EMAIL_ACCOUNT_LINKING: "false"
+          DISABLE_PASSWORD_AUTH: "true"
+          # Authelia only admits okwilkins. Allow the first OAuth login to create the account.
+          DISABLE_SIGNUPS: "false"
+          OPENAI_BASE_URL: https://generativelanguage.googleapis.com/v1beta
+          INFERENCE_TEXT_MODEL: gemini-3.5-flash-lite
+          INFERENCE_IMAGE_MODEL: gemini-3.5-flash-lite
+          INFERENCE_ENABLE_AUTO_TAGGING: "true"
+          INFERENCE_ENABLE_AUTO_SUMMARIZATION: "true"
+          CRAWLER_NUM_WORKERS: "1"
+          BROWSER_WEB_URL: null
+          CRAWLER_STORE_SCREENSHOT: "false"
+        securityContext:
+          # The image runs s6 under /run and writes Next.js caches as uid 1000.
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 1000
+          runAsGroup: 1000
+          capabilities:
+            drop: [ALL]
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            memory: 1Gi
+  chrome: null
+
+service:
+  chrome: null
+
+persistence:
+  chrome-tmp: null
+  oidc-ca:
+    type: secret
+    name: keep-okwilkins-dev-tls
+    items:
+      - key: ca.crt
+        path: ca.crt
+    advancedMounts:
+      karakeep:
+        karakeep:
+          - path: /etc/oidc
+            readOnly: true
+
+meilisearch:
+  podSecurityContext:
+    seccompProfile:
+      type: RuntimeDefault
+  image:
+    repository: harbor.okwilkins.dev/docker-hub-cache/getmeili/meilisearch
+    pullSecret: harbor-credentials
+  auth:
+    existingMasterKeySecret: karakeep-meilisearch
+  persistence:
+    storageClass: longhorn-encrypted
+    size: 2Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
