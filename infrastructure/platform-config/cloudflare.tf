@@ -12,6 +12,7 @@ locals {
     "excalidraw/0"       = one(yamldecode(file("${local.cloudflare_routes_dir}/excalidraw.yaml")).spec.hostnames)
     "grafana/0"          = one(yamldecode(file("${local.cloudflare_routes_dir}/grafana.yaml")).spec.hostnames)
     "harbor/0"           = one(yamldecode(file("${local.cloudflare_routes_dir}/harbor.yaml")).spec.hostnames)
+    "karakeep/0"         = one(yamldecode(file("${local.cloudflare_routes_dir}/karakeep.yaml")).spec.hostnames)
     "mazanoke/0"         = one(yamldecode(file("${local.cloudflare_routes_dir}/mazanoke.yaml")).spec.hostnames)
     "personal-website/0" = yamldecode(file("${local.cloudflare_routes_dir}/personal-website.yaml")).spec.hostnames[0]
     "personal-website/1" = yamldecode(file("${local.cloudflare_routes_dir}/personal-website.yaml")).spec.hostnames[1]

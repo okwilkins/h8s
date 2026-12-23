@@ -95,6 +95,7 @@ locals {
     "authelia/forgejo-oidc"        = { result = random_password.forgejo["oidc-client"].result, bcrypt_hash = random_password.forgejo["oidc-client"].bcrypt_hash }
     "authelia/grafana-oidc"        = { result = random_password.authelia_grafana_oidc_client_secret.result, bcrypt_hash = random_password.authelia_grafana_oidc_client_secret.bcrypt_hash }
     "authelia/harbor-oidc"         = { result = random_password.authelia_harbor_oidc_client_secret.result, bcrypt_hash = random_password.authelia_harbor_oidc_client_secret.bcrypt_hash }
+    "authelia/karakeep-oidc"       = { result = random_password.karakeep["oidc-client"].result, bcrypt_hash = random_password.karakeep["oidc-client"].bcrypt_hash }
     "authelia/searxng-oidc"        = { result = random_password.authelia_searxng_oidc_client_secret.result, bcrypt_hash = random_password.authelia_searxng_oidc_client_secret.bcrypt_hash }
   }
   oidc_credentials = { for path, pw in local.oidc_passwords : path => { client-secret-plaintext = pw.result } }

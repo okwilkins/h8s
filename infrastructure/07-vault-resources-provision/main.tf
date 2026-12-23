@@ -6,6 +6,13 @@ provider "vault" {
 locals {
   # INFO: Keys are Vault paths. Each value maps the fields an app reads to its credential inputs.
   kv_credentials = merge(local.forgejo_vault_secrets, local.oidc_credentials, {
+    "karakeep/app" = {
+      NEXTAUTH_SECRET = random_password.karakeep["session"].result
+      OPENAI_API_KEY  = trimspace(var.karakeep_gemini_api_key)
+    }
+    "karakeep/meilisearch" = {
+      MEILI_MASTER_KEY = random_password.karakeep["meilisearch"].result
+    }
     "argo-events/github-webhook"                    = { secret = random_password.argo_events_github_webhook_secret.result }
     "argo-workflows/github-app"                     = { private-key = var.h8s_workflows_github_app_private_key }
     "argo-workflows/github-status"                  = { token = var.github_commit_status_token }
