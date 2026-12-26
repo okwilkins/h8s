@@ -1,6 +1,6 @@
 # H8s (Homernetes)
 
-[![Kubernetes](https://img.shields.io/badge/Kubernetes-v1.37.3-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white)](https://kubernetes.io) [![Talos Linux](https://img.shields.io/badge/Talos-v1.14.7-00A3E0?style=for-the-badge&logo=linux&logoColor=white)](https://www.talos.dev) [![Cilium](https://img.shields.io/badge/Cilium-1.20.5-F8C517?style=for-the-badge&logo=cilium&logoColor=black)](https://cilium.io) [![ArgoCD chart](https://img.shields.io/badge/ArgoCD_chart-10.20.9-EF7B4D?style=for-the-badge&logo=argo&logoColor=white)](https://argoproj.github.io/cd) [![Nix Flakes](https://img.shields.io/badge/Nix-Flakes-5277C3?style=for-the-badge&logo=nixos&logoColor=white)](https://nixos.org) [![Stars](https://img.shields.io/github/stars/okwilkins/h8s?style=for-the-badge&logo=github&color=brightgreen)](https://github.com/okwilkins/h8s/stargazers)
+[![Kubernetes](https://img.shields.io/badge/Kubernetes-v1.37.3-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white)](https://kubernetes.io) [![Talos Linux](https://img.shields.io/badge/Talos-v1.14.7-00A3E0?style=for-the-badge&logo=linux&logoColor=white)](https://www.talos.dev) [![Cilium](https://img.shields.io/badge/Cilium-1.20.6-F8C517?style=for-the-badge&logo=cilium&logoColor=black)](https://cilium.io) [![ArgoCD chart](https://img.shields.io/badge/ArgoCD_chart-10.20.14-EF7B4D?style=for-the-badge&logo=argo&logoColor=white)](https://argoproj.github.io/cd) [![Nix Flakes](https://img.shields.io/badge/Nix-Flakes-5277C3?style=for-the-badge&logo=nixos&logoColor=white)](https://nixos.org) [![Stars](https://img.shields.io/github/stars/okwilkins/h8s?style=for-the-badge&logo=github&color=brightgreen)](https://github.com/okwilkins/h8s/stargazers)
 
 H8s is a home infrastructure project that combines the power of Kubernetes with the security-first approach of Talos OS.
 This project provides a my setup, designed specifically for home labs and personal cloud environments.
@@ -42,6 +42,7 @@ Most importantly: ***I find it fun!*** It keeps me excited and hungry at work an
 │   ├── chhoto-url                  | Self-hosted URL shortener.
 │   ├── excalidraw                  | Self-hosted Excalidraw.
 │   ├── forgejo                     | Self-hosted Git hosting.
+│   ├── karakeep                    | Bookmark search and webpage archiving.
 │   ├── mazanoke                    | Browser-based image optimizer.
 │   ├── personal-website            | My website at okwilkins.dev.
 │   ├── searxng                     | Privacy-focused metasearch engine.
@@ -52,7 +53,10 @@ Most importantly: ***I find it fun!*** It keeps me excited and hungry at work an
 │   ├── argocd                      | GitOps CD for Kubernetes resources.
 │   └── renovate                    | Automated dependency updates.
 ├── images                          | Images that are built and used in various projects.
+│   └── crowdsec-waf                | Proposes Cloudflare WAF signature updates from CrowdSec.
 ├── infrastructure                  | 8-stage Terraform pipeline for cluster bootstrapping from bare metal via Proxmox and Talos + platform configuration.
+│   ├── admission-policies          | Kubernetes admission policies for the cluster.
+│   └── descheduler                 | Automatically rebalance pods across cluster nodes.
 ├── namespaces                      | Holds all namespaces for the cluster.
 ├── networking
 │   ├── cert-manager                | Certificate controller for the self-hosted certificate authority.
