@@ -35,7 +35,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: refresh
-              image: harbor.okwilkins.dev/docker-hub-cache/alpine/kubectl:1.37.3@sha256:f714d6be62239c0c682e8b8a5c389d0c735c0b2b09cb1fe56b0cea476e782961
+              image: harbor.okwilkins.dev/docker-hub-cache/alpine/kubectl:1.38.0@sha256:15c935ae1a4c3b9181b35aa36dbe3c28ea3592f3161bbf1b40fe94a471cc78d7
               imagePullPolicy: IfNotPresent
               command: ["/bin/sh", "-ec"]
               args:
