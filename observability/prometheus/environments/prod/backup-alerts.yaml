@@ -30,7 +30,8 @@ spec:
           expr: max by (namespace, volume, backup) (longhorn_backup_state == 4) > 0
           for: 5m
           labels:
-            severity: warning
+            # Longhorn keeps failed attempts after a successful retry. Page on backup age instead.
+            severity: info
           annotations:
             summary: Longhorn backup failed for volume {{ $labels.volume }}.
             description: Check backup {{ $labels.backup }} in the Longhorn UI.
@@ -42,16 +43,36 @@ spec:
           annotations:
             summary: Longhorn backup target {{ $labels.backup_target }} is unavailable.
             description: Check the B2 credentials and network connectivity in Longhorn.
+        - record: longhorn:pvc_bound_volume:info
+          expr: |
+            max by (pvc, pvc_namespace, volume) (
+              label_replace(label_replace(label_replace(
+                kube_persistentvolumeclaim_info{volumename!=""},
+                "volume", "$1", "volumename", "(.+)"
+              ), "pvc", "$1", "persistentvolumeclaim", "(.+)"),
+                "pvc_namespace", "$1", "namespace", "(.+)")
+            )
+        - record: longhorn:pvc_backup_age_seconds
+          expr: |
+            time() - (
+              (
+                max by (pvc, pvc_namespace, volume) (longhorn_volume_last_backup_at > 0)
+                and on (pvc, pvc_namespace, volume) longhorn:pvc_bound_volume:info
+              )
+              or on (pvc, pvc_namespace, volume)
+              (
+                longhorn:pvc_bound_volume:info
+                * on (pvc, pvc_namespace) group_left
+                max by (pvc, pvc_namespace) (
+                  label_replace(label_replace(kube_persistentvolumeclaim_created,
+                    "pvc", "$1", "persistentvolumeclaim", "(.+)"
+                  ), "pvc_namespace", "$1", "namespace", "(.+)")
+                )
+              )
+            )
         - alert: LonghornBackupOverdue
           expr: |
-            (time() - (
-              (longhorn_volume_last_backup_at > 0)
-              or on (pvc, pvc_namespace)
-              label_replace(label_replace(
-                kube_persistentvolumeclaim_created,
-                "pvc", "$1", "persistentvolumeclaim", "(.+)"
-              ), "pvc_namespace", "$1", "namespace", "(.+)")
-            ) > 10800)
+            longhorn:pvc_backup_age_seconds > 21600
             and on (pvc, pvc_namespace)
             label_replace(label_replace(
               kube_persistentvolumeclaim_labels{label_recurring_job_group_longhorn_io_encrypted_backup="enabled"},
@@ -59,20 +80,14 @@ spec:
             ), "pvc_namespace", "$1", "namespace", "(.+)")
           for: 5m
           labels:
+            namespace: longhorn-system
             severity: critical
           annotations:
-            summary: Longhorn claim {{ $labels.pvc_namespace }}/{{ $labels.pvc }} has no backup in the last three hours.
-            description: Check its recurring backup job in Longhorn. New claims have a three-hour grace period.
+            summary: Longhorn claim {{ $labels.pvc_namespace }}/{{ $labels.pvc }} has no backup in the last six hours.
+            description: Check its four-hourly backup job in Longhorn. New claims have a six-hour grace period.
         - alert: LonghornDailyBackupOverdue
           expr: |
-            (time() - (
-              (longhorn_volume_last_backup_at > 0)
-              or on (pvc, pvc_namespace)
-              label_replace(label_replace(
-                kube_persistentvolumeclaim_created,
-                "pvc", "$1", "persistentvolumeclaim", "(.+)"
-              ), "pvc_namespace", "$1", "namespace", "(.+)")
-            ) > 108000)
+            longhorn:pvc_backup_age_seconds > 108000
             and on (pvc, pvc_namespace)
             label_replace(label_replace(
               kube_persistentvolumeclaim_labels{label_recurring_job_group_longhorn_io_encrypted_backup_daily="enabled"},
@@ -80,6 +95,7 @@ spec:
             ), "pvc_namespace", "$1", "namespace", "(.+)")
           for: 5m
           labels:
+            namespace: longhorn-system
             severity: critical
           annotations:
             summary: Longhorn claim {{ $labels.pvc_namespace }}/{{ $labels.pvc }} has no backup in the last 30 hours.
