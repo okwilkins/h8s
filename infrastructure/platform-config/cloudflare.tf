@@ -291,6 +291,9 @@ locals {
   )
 
   sensitive_paths = join(" ", formatlist("%q", local.crowdsec_waf.sensitive_paths))
+  sensitive_suffixes = setintersection(local.crowdsec_waf.sensitive_paths, [
+    "/.git/config", "/.git/head", "/.svn/entries",
+  ])
 
   admin_paths = join(" or ", [
     for path in local.crowdsec_waf.admin_paths : "lower(http.request.uri.path) contains ${jsonencode(path)}"
@@ -299,10 +302,13 @@ locals {
   firewall_rules = [
     {
       action      = "block"
-      description = "Block CrowdSec sensitive root paths"
+      description = "Block CrowdSec sensitive root paths and nested repository files"
       enabled     = true
-      expression  = "lower(http.request.uri.path) in {${local.sensitive_paths}}"
-      ref         = "block_crowdsec_sensitive_paths"
+      expression = join(" or ", concat(
+        ["lower(http.request.uri.path) in {${local.sensitive_paths}}"],
+        formatlist("ends_with(lower(http.request.uri.path), %q)", local.sensitive_suffixes),
+      ))
+      ref = "block_crowdsec_sensitive_paths"
     },
 
     {
