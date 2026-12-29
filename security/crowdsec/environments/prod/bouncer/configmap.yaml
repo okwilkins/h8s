@@ -12,7 +12,7 @@ data:
     crowdsec_config:
       lapi_url: http://crowdsec-service.crowdsec.svc.cluster.local:8080/
       lapi_key: ${API_KEY}
-      update_frequency: 10s
+      update_frequency: 2s
       only_include_decisions_from: [cscli, crowdsec, CAPI]
 
     cloudflare_config:
@@ -28,6 +28,7 @@ data:
               turnstile:
                 enabled: false
       worker:
+        cache_ttl: 5s
         script_name: h8s-crowdsec
         kv_namespace_name: h8s-crowdsec
         decisions_sync_script_name: h8s-crowdsec-sync

@@ -2,9 +2,13 @@
 
 [CrowdSec](https://www.crowdsec.net/security-engine) is an open-source intrusion detection and prevention system.
 
-CrowdSec checks the public gateway logs for repeated requests to missing or forbidden paths.
-Cloudflare blocks those scanners for 15 minutes.
-It also blocks addresses on CrowdSec's community blocklist.
+CrowdSec checks public gateway logs for HTTP scans. Cloudflare blocks a scanner's IP for 15 minutes.
+If the IP triggers another scanner ban within 24 hours of the previous ban's start, Cloudflare blocks it for four hours.
+Further alerts leave an active ban unchanged. Forgejo history bans last 15 minutes.
+Cloudflare also blocks addresses on CrowdSec's community blocklist.
+
+CrowdSec raises an alert when one IP requests `/config.js` on three distinct public hosts in under ten seconds.
+This alert never triggers a ban.
 
 ## Setup
 
@@ -40,6 +44,10 @@ WHERE timestamp >= NOW() - INTERVAL '1' DAY
 ```
 
 ## Configuration
+
+The bouncer checks for bans every two seconds. The Worker caches lookups for five seconds.
+[Cloudflare KV](https://developers.cloudflare.com/kv/concepts/how-kv-works/) can still delay a ban by a minute or more.
+If you approach the [free limit of 100,000 KV reads per day](https://developers.cloudflare.com/kv/platform/limits/), increase `cache_ttl` in the bouncer ConfigMap.
 
 Edit [`values.yaml`](environments/prod/values.yaml) for detection and ban duration. After Argo CD syncs a change to the [bouncer ConfigMap](environments/prod/bouncer/configmap.yaml), restart the bouncer:
 
