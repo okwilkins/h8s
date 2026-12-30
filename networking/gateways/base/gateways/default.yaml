@@ -192,6 +192,18 @@ spec:
           - name: books-okwilkins-dev-tls
             namespace: bookorbit
     - protocol: HTTPS
+      name: home-lan-karakeep
+      hostname: keep.okwilkins.dev
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: keep-okwilkins-dev-tls
+            namespace: karakeep
+    - protocol: HTTPS
       name: home-lan-forgejo
       hostname: git.okwilkins.dev
       port: 443

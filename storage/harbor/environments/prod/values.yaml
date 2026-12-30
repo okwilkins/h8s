@@ -1,4 +1,4 @@
-# https://github.com/goharbor/harbor-helm/blob/v1.18.0/values.yaml
+# https://github.com/goharbor/harbor-helm/blob/v1.20.0/values.yaml
 
 externalURL: https://harbor.okwilkins.dev
 caBundleSecretName: harbor-okwilkins-dev-tls
@@ -34,3 +34,49 @@ metrics:
   enabled: true
   serviceMonitor:
     enabled: true
+nginx:
+  resources:
+    requests:
+      cpu: 5m
+      memory: 32Mi
+portal:
+  resources:
+    requests:
+      cpu: 5m
+      memory: 32Mi
+core:
+  resources:
+    requests:
+      cpu: 5m
+      memory: 96Mi
+jobservice:
+  resources:
+    requests:
+      cpu: 5m
+      memory: 48Mi
+registry:
+  registry:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 48Mi
+  controller:
+    resources:
+      requests:
+        cpu: 5m
+        memory: 32Mi
+trivy:
+  resources:
+    limits:
+      cpu: null
+redis:
+  internal:
+    resources:
+      requests:
+        cpu: 5m
+        memory: 32Mi
+exporter:
+  resources:
+    requests:
+      cpu: 5m
+      memory: 48Mi

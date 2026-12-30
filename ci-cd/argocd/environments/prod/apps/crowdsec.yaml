@@ -23,6 +23,14 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: crowdsec
+  # Keep the Hub refresh timestamp so Argo CD doesn't restart the agent twice.
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: crowdsec-agent
+      namespace: crowdsec
+      jsonPointers:
+        - /spec/template/metadata/annotations/kubectl.kubernetes.io~1restartedAt
   syncPolicy:
     automated:
       prune: true
@@ -30,3 +38,4 @@ spec:
       allowEmpty: false
     syncOptions:
       - PruneLast=true
+      - RespectIgnoreDifferences=true

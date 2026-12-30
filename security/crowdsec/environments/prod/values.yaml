@@ -18,15 +18,27 @@ agent:
   isDeployment: true
   hostVarLog: false
 
+  # The image runs Hub update and upgrade only when it detects these mounts.
+  extraVolumes:
+    - name: agent-hub
+      emptyDir: {}
+    - name: agent-data
+      emptyDir: {}
+  extraVolumeMounts:
+    - name: agent-hub
+      mountPath: /etc/crowdsec/hub
+    - name: agent-data
+      mountPath: /var/lib/crowdsec/data
+
   additionalAcquisition:
     - source: victorialogs
       mode: tail
       url: http://victoria-logs-victoria-logs-single-server.monitoring.svc.cluster.local:9428
       # Both gateways serve some of the same hosts
-      # Select the tunnel gateway and only the status codes that crowdsecurity/http-probing counts
+      # Let each HTTP scenario decide which response codes to inspect.
       query: |
-        log_type:="gateway-access" gateway_namespace:="cloudflare" gateway_name:="cloudflare-gateway" response_code:in("400","403","404")
-        | pack_json fields (cf_connecting_ip_reported, authority, path, response_code, start_time) as _msg
+        log_type:="gateway-access" gateway_namespace:="cloudflare" gateway_name:="cloudflare-gateway"
+        | pack_json fields (cf_connecting_ip_reported, authority, path, user_agent, response_code, start_time) as _msg
         | fields _time, _msg
       labels:
         type: cilium-gateway
@@ -90,7 +102,16 @@ agent:
     - name: COLLECTIONS
       value: LePresidente/authelia LePresidente/harbor LePresidente/grafana
     - name: SCENARIOS
-      value: crowdsecurity/http-probing
+      value: >-
+        crowdsecurity/http-probing
+        crowdsecurity/http-sensitive-files
+        crowdsecurity/http-admin-interface-probing
+        crowdsecurity/http-wordpress-scan
+        crowdsecurity/http-backdoors-attempts
+        crowdsecurity/http-path-traversal-probing
+        crowdsecurity/http-cve-probing
+        crowdsecurity/http-bad-user-agent
+        crowdsecurity/http-technology-probing
     - name: PARSERS
       value: crowdsecurity/syslog-logs crowdsecurity/dateparse-enrich
 
@@ -103,6 +124,7 @@ agent:
       cpu: 100m
       memory: 128Mi
     limits:
+      cpu: null
       memory: 512Mi
 
 lapi:
@@ -137,6 +159,7 @@ lapi:
       cpu: 100m
       memory: 128Mi
     limits:
+      cpu: null
       memory: 512Mi
 
 config:
@@ -216,6 +239,12 @@ config:
             expression: JsonExtract(evt.Line.Raw, 'response_code')
           - meta: http_path
             expression: JsonExtract(evt.Line.Raw, 'path')
+          - parsed: request
+            expression: evt.Meta.http_path
+          - parsed: file_name
+            expression: last(split(evt.Meta.http_path, '/'))
+          - parsed: http_user_agent
+            expression: JsonExtract(evt.Line.Raw, 'user_agent')
 
           # The upstream probing scenario uses this exact spelling to exclude static assets
           - parsed: static_ressource
@@ -224,6 +253,31 @@ config:
             expression: JsonExtract(evt.Line.Raw, 'start_time')
 
     s02-enrich:
+      config-js-window.yaml: |
+        name: local/config-js-window
+        description: Track the latest /config.js request per public host for each visitor
+        filter: |
+          evt.Line.Labels.type == 'cilium-gateway' && evt.Meta.http_path == '/config.js' &&
+          evt.Meta.target_fqdn matches '(?i)^[a-z0-9][a-z0-9.-]*(:[0-9]+)?$' && evt.StrTime != ''
+        stash:
+          - name: config_js_hosts
+            key: evt.Meta.source_ip
+            size: 512
+            ttl: 1m
+            value: |
+              let host = trimSuffix(lower(first(split(evt.Meta.target_fqdn, ':'))), '.');
+              let stamp = date(evt.StrTime).UnixMilli();
+              let saved = GetFromStash('config_js_hosts', evt.Meta.source_ip);
+              let prior = saved == '' ? [] : fromJSON(saved);
+              let newest = len(prior) == 0 ? stamp : max(stamp, prior[0].ts);
+              let cutoff = newest - 10000;
+              stamp <= cutoff || any(prior, .host == host && .ts >= stamp) ? saved :
+                toJSON(take(sortBy(concat(filter(prior, .host != host && .ts > cutoff),
+                  [{"host": host, "ts": stamp}]), .ts, "desc"), 3))
+        statics:
+          - meta: config_js_host_count
+            expression: string(len(fromJSON(GetFromStash('config_js_hosts', evt.Meta.source_ip))))
+
       forgejo-window.yaml: |
         name: local/forgejo-window
         description: Keep the latest distinct pages or commits for one visitor and repository
@@ -251,6 +305,17 @@ config:
             expression: string(len(fromJSON(GetFromStash('forgejo_history', evt.Parsed.history_key))))
 
   scenarios:
+    config-js-scan.yaml: |
+      name: local/config-js-scan
+      description: One visitor requested /config.js on three distinct public hosts within ten seconds
+      type: trigger
+      filter: evt.Meta.config_js_host_count == '3'
+      groupby: evt.Meta.source_ip
+      blackhole: 10s
+      labels:
+        service: http
+        remediation: false
+
     forgejo-history-burst.yaml: |
       name: local/forgejo-history-burst
       description: One visitor read 100 distinct history pages in one repository within five minutes
@@ -278,9 +343,35 @@ config:
     filters:
       - >-
         Alert.Remediation == true && Alert.GetScope() == "Ip" &&
-        Alert.Scenario in ["crowdsecurity/http-probing", "local/forgejo-history-burst", "local/forgejo-history-crawl"]
+        Alert.Scenario in [
+          "crowdsecurity/http-probing",
+          "crowdsecurity/http-sensitive-files",
+          "crowdsecurity/http-admin-interface-probing",
+          "crowdsecurity/http-wordpress-scan",
+          "crowdsecurity/http-backdoors-attempts",
+          "crowdsecurity/http-path-traversal-probing",
+          "crowdsecurity/http-cve-probing",
+          "crowdsecurity/http-bad-user-agent",
+          "local/forgejo-history-burst",
+          "local/forgejo-history-crawl"
+        ] && GetActiveDecisionsCount(Alert.GetValue()) == 0
 
     decisions:
       - type: ban
         duration: 15m
+    duration_expr: |
+      let ip = Alert.GetValue();
+      let window = "24h";
+      Alert.GetScenario() startsWith "crowdsecurity/http-" &&
+      GetDecisionsSinceCount(ip, window) > 0 &&
+      any([
+        "crowdsecurity/http-probing",
+        "crowdsecurity/http-sensitive-files",
+        "crowdsecurity/http-admin-interface-probing",
+        "crowdsecurity/http-wordpress-scan",
+        "crowdsecurity/http-backdoors-attempts",
+        "crowdsecurity/http-path-traversal-probing",
+        "crowdsecurity/http-cve-probing",
+        "crowdsecurity/http-bad-user-agent"
+      ], GetDecisionsSinceCount(ip, window, #) > 0) ? "4h" : "15m"
     on_success: break
