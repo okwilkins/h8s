@@ -10,3 +10,22 @@ prometheus:
   enabled: true
   servicemonitor:
     enabled: true
+resources:
+  requests:
+    cpu: 5m
+    memory: 160Mi
+cainjector:
+  resources:
+    requests:
+      cpu: 5m
+      memory: 224Mi
+webhook:
+  resources:
+    requests:
+      cpu: 5m
+      memory: 96Mi
+startupapicheck:
+  resources:
+    requests:
+      cpu: 5m
+      memory: 32Mi

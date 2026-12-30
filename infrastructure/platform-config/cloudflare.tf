@@ -12,6 +12,7 @@ locals {
     "excalidraw/0"       = one(yamldecode(file("${local.cloudflare_routes_dir}/excalidraw.yaml")).spec.hostnames)
     "grafana/0"          = one(yamldecode(file("${local.cloudflare_routes_dir}/grafana.yaml")).spec.hostnames)
     "harbor/0"           = one(yamldecode(file("${local.cloudflare_routes_dir}/harbor.yaml")).spec.hostnames)
+    "karakeep/0"         = one(yamldecode(file("${local.cloudflare_routes_dir}/karakeep.yaml")).spec.hostnames)
     "mazanoke/0"         = one(yamldecode(file("${local.cloudflare_routes_dir}/mazanoke.yaml")).spec.hostnames)
     "personal-website/0" = yamldecode(file("${local.cloudflare_routes_dir}/personal-website.yaml")).spec.hostnames[0]
     "personal-website/1" = yamldecode(file("${local.cloudflare_routes_dir}/personal-website.yaml")).spec.hostnames[1]
@@ -281,18 +282,101 @@ resource "cloudflare_ruleset" "http_ratelimit" {
   ]
 }
 
+locals {
+  crowdsec_waf = jsondecode(file("${path.module}/crowdsec-waf.json"))
+
+  website_hosts = format("http.host in {%q %q}",
+    local.cloudflare_http_hosts["personal-website/0"],
+    local.cloudflare_http_hosts["personal-website/1"],
+  )
+
+  sensitive_paths = join(" ", formatlist("%q", local.crowdsec_waf.sensitive_paths))
+  sensitive_suffixes = setintersection(local.crowdsec_waf.sensitive_paths, [
+    "/.git/config", "/.git/head", "/.svn/entries",
+  ])
+
+  admin_paths = join(" or ", [
+    for path in local.crowdsec_waf.admin_paths : "lower(http.request.uri.path) contains ${jsonencode(path)}"
+  ])
+
+  firewall_rules = [
+    {
+      action      = "block"
+      description = "Block CrowdSec sensitive root paths and nested repository files"
+      enabled     = true
+      expression = join(" or ", concat(
+        ["lower(http.request.uri.path) in {${local.sensitive_paths}}"],
+        formatlist("ends_with(lower(http.request.uri.path), %q)", local.sensitive_suffixes),
+      ))
+      ref = "block_crowdsec_sensitive_paths"
+    },
+
+    {
+      action      = "block"
+      description = "Block CrowdSec virtual patch matches"
+      enabled     = true
+      expression  = join(" or ", values(local.crowdsec_waf.virtual_patches))
+      ref         = "block_crowdsec_virtual_patches"
+    },
+
+    {
+      action      = "block"
+      description = "Block scanner paths on the personal website"
+      enabled     = true
+      expression = trimspace(<<-EOT
+        ${local.website_hosts} and (
+          http.request.uri.path wildcard "*.php*" or
+          http.request.uri.path wildcard "*/wp-*" or
+          http.request.uri.path wildcard "*/wp/*" or
+          http.request.uri.path wildcard "*/wordpress*" or
+          http.request.uri.path wildcard "/metrics/*" or
+          http.request.uri.path wildcard "*.env.*" or
+          http.request.uri.path wildcard "*/config.json" or
+          http.request.uri.path wildcard "*/web.config" or
+          http.request.uri.path wildcard "*/composer.json" or
+          http.request.uri.path wildcard "*/composer.lock" or
+          http.request.uri.path wildcard "*/database.yml" or
+          http.request.uri.path wildcard "*credentials.json" or
+          http.request.uri.path wildcard "/admin/*" or
+          http.request.uri.path wildcard "/phpmyadmin/*" or
+          lower(http.request.uri.path) in {"/wp" "/metrics" "/admin" "/phpmyadmin"} or
+          (
+            http.request.uri.path contains "/." and
+            not (lower(http.request.uri.path) eq "/.well-known" or http.request.uri.path wildcard "/.well-known/*")
+          ) or
+          http.request.uri.path wildcard "/*/.*"
+        )
+      EOT
+      )
+      ref = "block_personal_website_scanners"
+    },
+
+    {
+      action      = "managed_challenge"
+      description = "Challenge remaining .env probes and personal website admin paths"
+      enabled     = true
+      expression = trimspace(<<-EOT
+        (http.request.uri wildcard r"/.env*") or
+        (http.request.uri wildcard r"*/.env") or
+        (${local.website_hosts} and (${local.admin_paths}))
+      EOT
+      )
+      ref = "challenge_env_scanners"
+    },
+  ]
+}
+
 resource "cloudflare_ruleset" "http_request_firewall_custom" {
   zone_id = local.cloudflare_zone_id
   kind    = "zone"
   name    = "default"
   phase   = "http_request_firewall_custom"
-  rules = [
-    {
-      action      = "managed_challenge"
-      description = "Ban Bots Looking at .env"
-      enabled     = true
-      expression  = "(http.request.uri wildcard r\"/.env*\") or (http.request.uri wildcard r\"*/.env\")"
-      ref         = "challenge_env_scanners"
-    },
-  ]
+  rules   = local.firewall_rules
+
+  lifecycle {
+    precondition {
+      condition     = alltrue([for rule in local.firewall_rules : length(rule.expression) <= 4096])
+      error_message = "Cloudflare limits each custom rule expression to 4096 characters."
+    }
+  }
 }

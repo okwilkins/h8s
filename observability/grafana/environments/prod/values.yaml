@@ -2,6 +2,10 @@
 
 namespaceOverride: monitoring
 namespaceScope: true
+resources:
+  requests:
+    cpu: 10m
+    memory: 80Mi
 rbac:
   useClusterRole: false
 serviceMonitor:

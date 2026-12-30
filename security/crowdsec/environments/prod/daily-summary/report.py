@@ -27,7 +27,7 @@ def local_summary(db, day):
                a.source_as_number, a.source_as_name
         FROM decisions AS d
         LEFT JOIN alerts AS a ON a.id = d.alert_decisions
-        WHERE d.origin = 'crowdsec' AND d.scenario = 'crowdsecurity/http-probing'
+        WHERE d.origin = 'crowdsec' AND d.scenario GLOB 'crowdsecurity/http-*'
           AND d.type = 'ban' AND d.scope = 'Ip' AND d.simulated = 0
           AND d.created_at >= :previous AND d.created_at < :end
         """,
