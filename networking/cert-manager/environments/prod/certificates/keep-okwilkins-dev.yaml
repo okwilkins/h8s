@@ -1,0 +1,16 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: keep-okwilkins-dev
+  namespace: karakeep
+  labels:
+    app.kubernetes.io/name: karakeep
+    app.kubernetes.io/part-of: karakeep
+spec:
+  secretName: keep-okwilkins-dev-tls
+  issuerRef:
+    name: vault-issuer
+    kind: ClusterIssuer
+  commonName: keep.okwilkins.dev
+  dnsNames:
+    - keep.okwilkins.dev

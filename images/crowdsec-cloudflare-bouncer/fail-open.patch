@@ -1,0 +1,46 @@
+--- a/pkg/cfg/config.go
++++ b/pkg/cfg/config.go
+@@ -59 +59,2 @@
+-	RoutesToProtect []string        `yaml:"routes_to_protect,omitempty"`
++	RoutesToProtect []string        `yaml:"routes_to_protect,omitempty"`
++	FailOpen        *bool           `yaml:"fail_open,omitempty"`
+--- a/vendor/github.com/cloudflare/cloudflare-go/workers_routes.go
++++ b/vendor/github.com/cloudflare/cloudflare-go/workers_routes.go
+@@ -16,4 +16,5 @@
+ type CreateWorkerRouteParams struct {
+-	Pattern string `json:"pattern"`
+-	Script  string `json:"script,omitempty"`
++	Pattern              string `json:"pattern"`
++	Script               string `json:"script,omitempty"`
++	RequestLimitFailOpen *bool  `json:"request_limit_fail_open,omitempty"`
+ }
+--- a/vendor/github.com/cloudflare/cloudflare-go/workers.go
++++ b/vendor/github.com/cloudflare/cloudflare-go/workers.go
+@@ -149,5 +149,6 @@
+ type WorkerRoute struct {
+-	ID         string `json:"id,omitempty"`
+-	Pattern    string `json:"pattern"`
+-	ScriptName string `json:"script,omitempty"`
++	ID                   string `json:"id,omitempty"`
++	Pattern              string `json:"pattern"`
++	ScriptName           string `json:"script,omitempty"`
++	RequestLimitFailOpen *bool  `json:"request_limit_fail_open,omitempty"`
+ }
+--- a/pkg/cloudflare/cloudflare.go
++++ b/pkg/cloudflare/cloudflare.go
+@@ -317,2 +317,3 @@
+-					Pattern: route,
+-					Script:  worker.ID,
++					Pattern:              route,
++					Script:               worker.ID,
++					RequestLimitFailOpen: zone.FailOpen,
+@@ -324 +325,8 @@
+-				zoneLogger.Infof("Bound worker to route %s", route)
++				if zone.FailOpen != nil {
++					applied := workerRouteResp.RequestLimitFailOpen
++					if applied == nil || *applied != *zone.FailOpen {
++						return fmt.Errorf("Cloudflare did not apply fail_open=%t to route %s", *zone.FailOpen, route)
++					}
++					zoneLogger = zoneLogger.WithField("fail_open", *zone.FailOpen)
++				}
++				zoneLogger.Infof("Bound worker to route %s", route)

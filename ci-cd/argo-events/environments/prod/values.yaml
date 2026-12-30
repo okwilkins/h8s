@@ -4,7 +4,7 @@ configs:
   jetstream:
     versions:
       # renovate: image=docker.io/library/nats
-      - version: 2.10.29
+      - version: 2.15.4
         natsImage: harbor.okwilkins.dev/docker-hub-cache/library/nats:2.15.4
         metricsExporterImage: harbor.okwilkins.dev/docker-hub-cache/natsio/prometheus-nats-exporter:0.20.3
         configReloaderImage: harbor.okwilkins.dev/docker-hub-cache/natsio/nats-server-config-reloader:0.14.0

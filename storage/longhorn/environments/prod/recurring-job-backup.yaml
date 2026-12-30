@@ -1,6 +1,7 @@
 apiVersion: longhorn.io/v1beta2
 kind: RecurringJob
 metadata:
+  # Longhorn uses this original job name to find older backups for retention.
   name: encrypted-hourly
   namespace: longhorn-system
   labels:
@@ -8,7 +9,7 @@ metadata:
     app.kubernetes.io/part-of: longhorn
 spec:
   name: encrypted-hourly
-  cron: "0 * * * *"
+  cron: "0 */4 * * *"
   task: backup
   groups:
     - encrypted-backup

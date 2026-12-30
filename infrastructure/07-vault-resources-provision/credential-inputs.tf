@@ -95,6 +95,7 @@ locals {
     "authelia/forgejo-oidc"        = { result = random_password.forgejo["oidc-client"].result, bcrypt_hash = random_password.forgejo["oidc-client"].bcrypt_hash }
     "authelia/grafana-oidc"        = { result = random_password.authelia_grafana_oidc_client_secret.result, bcrypt_hash = random_password.authelia_grafana_oidc_client_secret.bcrypt_hash }
     "authelia/harbor-oidc"         = { result = random_password.authelia_harbor_oidc_client_secret.result, bcrypt_hash = random_password.authelia_harbor_oidc_client_secret.bcrypt_hash }
+    "authelia/karakeep-oidc"       = { result = random_password.karakeep["oidc-client"].result, bcrypt_hash = random_password.karakeep["oidc-client"].bcrypt_hash }
     "authelia/searxng-oidc"        = { result = random_password.authelia_searxng_oidc_client_secret.result, bcrypt_hash = random_password.authelia_searxng_oidc_client_secret.bcrypt_hash }
   }
   oidc_credentials = { for path, pw in local.oidc_passwords : path => { client-secret-plaintext = pw.result } }
@@ -109,8 +110,14 @@ locals {
   })
 }
 
+locals {
+  default_hash_settings = { for path, source in local.hash_sources : path => source.default_setting }
+  # Keep the original settings from state and fill in clients added after bootstrap.
+  hash_settings = merge(local.default_hash_settings, terraform_data.hash_settings.input)
+}
+
 resource "terraform_data" "hash_settings" {
-  input = { for path, source in local.hash_sources : path => source.default_setting }
+  input = local.default_hash_settings
   lifecycle { ignore_changes = [input] }
 }
 
@@ -120,7 +127,7 @@ data "external" "password_hash" {
 
   query = {
     password = local.hash_sources[each.key].password
-    setting  = terraform_data.hash_settings.input[each.key]
+    setting  = local.hash_settings[each.key]
   }
 }
 

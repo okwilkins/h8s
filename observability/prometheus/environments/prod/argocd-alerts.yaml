@@ -1,0 +1,25 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: argocd-alerts
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: argocd-alerts
+    app.kubernetes.io/part-of: prometheus
+    release: prometheus-stack
+spec:
+  groups:
+    - name: argocd
+      rules:
+        - alert: ArgoCDAppDeploymentError
+          expr: |
+            max by (namespace, name) (
+              argocd_app_info{namespace="argocd",sync_status=~"Unknown|OutOfSync"}
+              or argocd_app_info{namespace="argocd",health_status=~"Degraded|Missing|Unknown"}
+            ) == 1
+          for: 15m
+          labels:
+            severity: critical
+          annotations:
+            summary: Argo CD reports a sync or health problem with {{ $labels.name }} lasting at least 15 minutes.
+            description: Check the application conditions, the last sync attempt and the affected resources in Argo CD.

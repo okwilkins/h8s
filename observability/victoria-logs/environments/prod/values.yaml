@@ -3,6 +3,7 @@ server:
   retentionPeriod: 30d
   resources:
     requests:
+      cpu: 125m
       memory: 6Gi
     limits:
       memory: 8Gi
