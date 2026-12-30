@@ -1,4 +1,4 @@
-FROM --platform=$BUILDPLATFORM harbor.okwilkins.dev/docker-hub-cache/nixos/nix:2.36.0 AS builder
+FROM --platform=$BUILDPLATFORM harbor.okwilkins.dev/docker-hub-cache/nixos/nix:2.36.1 AS builder
 
 RUN printf '%s\n' \
     'experimental-features = nix-command flakes' \
