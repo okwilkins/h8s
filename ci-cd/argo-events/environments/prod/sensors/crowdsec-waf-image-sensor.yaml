@@ -71,7 +71,7 @@ spec:
                     - name: builder-image
                       value: harbor.okwilkins.dev/main/image-buildah@sha256:9c9fc72ad39db0e8247f9886de9ccc6f5ad4b9e2065105f164376b6d9dcd027a
                     - name: signer-image
-                      value: harbor.okwilkins.dev/main/cosign@sha256:358cca5174587f14c57cc7d148ecca79b0ea6bce8bf3b505ddce8b3856db5df1
+                      value: harbor.okwilkins.dev/main/cosign@sha256:e4b56a233292d73e9c4d320ac0dc9bab1b825d196c43e2cd2e352c5d53879e77
                     - name: github-repository
                       value: okwilkins/h8s
                     - name: github-status-context
