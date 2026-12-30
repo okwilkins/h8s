@@ -1,0 +1,34 @@
+crowdsec_config:
+  lapi_url: http://crowdsec-service.crowdsec.svc.cluster.local:8080/
+  lapi_key: ${API_KEY}
+  update_frequency: 2s
+  only_include_decisions_from: [cscli, crowdsec, CAPI]
+
+cloudflare_config:
+  accounts:
+    - id: ${CLOUDFLARE_ACCOUNT_ID}
+      account_name: h8s
+      token: ${CLOUDFLARE_BOUNCER_TOKEN}
+      zones:
+        - zone_id: ${CLOUDFLARE_ZONE_ID}
+          actions: [ban]
+          default_action: ban
+          routes_to_protect: ["*okwilkins.dev/*"]
+          fail_open: true
+          turnstile:
+            enabled: false
+  worker:
+    cache_ttl: 5s
+    script_name: h8s-crowdsec
+    kv_namespace_name: h8s-crowdsec
+    decisions_sync_script_name: h8s-crowdsec-sync
+    analytics_dataset: h8s_crowdsec
+    log_only: false
+
+log_level: info
+log_media: stdout
+
+prometheus:
+  enabled: true
+  listen_addr: 0.0.0.0
+  listen_port: "2112"

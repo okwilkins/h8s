@@ -11,7 +11,7 @@ metadata:
     argocd.argoproj.io/sync-wave: "-100"
 spec:
   description: Postgres cluster for BookOrbit
-  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie@sha256:549fb90bb0f5ec531b2e26fb3181f94f616e57d3e9661437522f0532860672c9
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie@sha256:f438b123b736732a3632dd6475336f28f5ba6f0ae947f0a857d554b03d4d980d
   imagePullPolicy: IfNotPresent
   instances: 1
   enablePDB: false
@@ -27,7 +27,6 @@ spec:
       cpu: 100m
       memory: 256Mi
     limits:
-      cpu: "1"
       memory: 1Gi
   bootstrap:
     initdb:
@@ -47,6 +46,6 @@ spec:
     extensions:
       - name: pgvector
         image:
-          reference: ghcr.io/cloudnative-pg/pgvector:1.0.0-18-trixie@sha256:3169e02de539803cb8ba5ca9d55b454660deab345d5d05a04cf09722c9924113
+          reference: ghcr.io/cloudnative-pg/pgvector:1.0.0-18-trixie@sha256:6f60f131c6a5b3dfe94902e9f33a7161c2a294366b967fd0ee787261e6d9c30b
           pullPolicy: IfNotPresent
   enableSuperuserAccess: false

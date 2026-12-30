@@ -1,0 +1,54 @@
+# https://github.com/kubernetes-sigs/descheduler/blob/descheduler-helm-chart-0.37.0/charts/descheduler/values.yaml
+
+kind: CronJob
+# Run every 30 minutes.
+schedule: "*/30 * * * *"
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: null
+    memory: null
+
+deschedulerPolicy:
+  maxNoOfPodsToEvictTotal: 1
+  metricsProviders:
+    - source: Prometheus
+      prometheus:
+        url: http://prometheus-stack-kube-prom-prometheus.monitoring.svc:9090
+  profiles:
+    - name: cpu-balancing
+      pluginConfig:
+        - name: DefaultEvictor
+          args:
+            nodeFit: true
+            minPodAge: 1h
+            labelSelector:
+              matchExpressions:
+                - key: cnpg.io/cluster
+                  operator: DoesNotExist
+            podProtections:
+              defaultDisabled:
+                - PodsWithLocalStorage
+        - name: LowNodeUtilization
+          args:
+            evictableNamespaces:
+              exclude:
+                - authelia
+                - vault
+            metricsUtilization:
+              source: Prometheus
+              prometheus:
+                query: >-
+                  label_replace(avg_over_time(instance:node_cpu_utilisation:rate5m{job="node-exporter"}[30m]) * on(instance) group_left(nodename) node_uname_info{job="node-exporter"}, "instance", "$1", "nodename", "(.+)")
+            useDeviationThresholds: true
+            thresholds:
+              MetricResource: 10
+            targetThresholds:
+              MetricResource: 10
+      plugins:
+        balance:
+          enabled:
+            - LowNodeUtilization

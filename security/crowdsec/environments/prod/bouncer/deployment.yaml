@@ -29,10 +29,9 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       containers:
-        # INFO: Revert this to the official image, once this PR has been upsteamed:
-        # https://github.com/crowdsecurity/cs-cloudflare-worker-bouncer/pull/136
+        # The custom image supports both cache_ttl and fail_open.
         - name: cloudflare-bouncer
-          image: harbor.okwilkins.dev/main/crowdsec-cloudflare-bouncer@sha256:f6544155023fd6b66e08f2a50738aa1d5b09d2a9cdb5b96ec679e6393adf6cac
+          image: harbor.okwilkins.dev/main/crowdsec-cloudflare-bouncer@sha256:472f0a3787e48dc8b9f223fc5c9ff763476b9f7ca1b2e23a8bada1f4835cba03
           imagePullPolicy: IfNotPresent
           envFrom:
             - secretRef:

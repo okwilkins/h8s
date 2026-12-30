@@ -42,6 +42,7 @@ Most importantly: ***I find it fun!*** It keeps me excited and hungry at work an
 │   ├── chhoto-url                  | Self-hosted URL shortener.
 │   ├── excalidraw                  | Self-hosted Excalidraw.
 │   ├── forgejo                     | Self-hosted Git hosting.
+│   ├── karakeep                    | Bookmark search and webpage archiving.
 │   ├── mazanoke                    | Browser-based image optimizer.
 │   ├── personal-website            | My website at okwilkins.dev.
 │   ├── searxng                     | Privacy-focused metasearch engine.
@@ -53,6 +54,8 @@ Most importantly: ***I find it fun!*** It keeps me excited and hungry at work an
 │   └── renovate                    | Automated dependency updates.
 ├── images                          | Images that are built and used in various projects.
 ├── infrastructure                  | 8-stage Terraform pipeline for cluster bootstrapping from bare metal via Proxmox and Talos + platform configuration.
+│   ├── admission-policies          | Kubernetes admission policies for the cluster.
+│   └── descheduler                 | Automatically rebalance pods across cluster nodes.
 ├── namespaces                      | Holds all namespaces for the cluster.
 ├── networking
 │   ├── cert-manager                | Certificate controller for the self-hosted certificate authority.
@@ -70,6 +73,7 @@ Most importantly: ***I find it fun!*** It keeps me excited and hungry at work an
 │   ├── cosign                      | Secrets to sign containers and binaries going to Harbor.
 │   ├── crowdsec                    | Detect gateway scanners and block them at Cloudflare.
 │   ├── external-secrets-operator   | Syncs secrets from Vault into the cluster.
+│   ├── tetragon                    | Log personal website process events on one Talos node.
 │   ├── trivy-operator              | Kubernetes vulnerability and configuration scanning.
 │   └── vault                       | Secrets storage and certificate authority.
 └── storage

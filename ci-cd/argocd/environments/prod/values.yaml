@@ -21,6 +21,14 @@ configs:
   params:
     server.insecure: true
   cm:
+    # The deployment-history admission policy caps rollback history.
+    resource.customizations.ignoreDifferences.apps_Deployment: |
+      jsonPointers:
+        - /spec/revisionHistoryLimit
+    # Argo CD adds hook finalizers dynamically to apps with delete hooks, such as Longhorn.
+    resource.customizations.ignoreDifferences.argoproj.io_Application: |
+      jqPathExpressions:
+        - '.metadata.finalizers[]? | select(startswith("pre-delete-finalizer.argocd.argoproj.io") or startswith("post-delete-finalizer.argocd.argoproj.io"))'
     url: https://argocd.okwilkins.dev
     admin.enabled: "false"
     oidc.config: |
@@ -39,11 +47,19 @@ configs:
     policy.csv: |
       g, admins, role:admin
 controller:
+  resources:
+    requests:
+      cpu: 175m
+      memory: 2304Mi
   metrics:
     enabled: true
     serviceMonitor:
       enabled: true
 server:
+  resources:
+    requests:
+      cpu: 5m
+      memory: 256Mi
   # As HTTPS is dealt with with Cloudflared, internally use HTTP
   extraArgs:
     - --insecure
@@ -52,24 +68,47 @@ server:
     serviceMonitor:
       enabled: true
 repoServer:
+  # The copyutil init container inherits these resources.
+  resources:
+    requests:
+      cpu: 15m
+      memory: 96Mi
   metrics:
     enabled: true
     serviceMonitor:
       enabled: true
 applicationSet:
+  resources:
+    requests:
+      cpu: 5m
+      memory: 80Mi
   metrics:
     enabled: true
     serviceMonitor:
       enabled: true
 redis:
+  resources:
+    requests:
+      cpu: 5m
+      memory: 32Mi
   metrics:
     enabled: true
     serviceMonitor:
       enabled: true
+redisSecretInit:
+  # Startup budget for the short-lived Job with no usage samples.
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
 dex:
   # ArgoCD authenticates directly with Authelia.
   enabled: false
 notifications:
+  resources:
+    requests:
+      cpu: 5m
+      memory: 64Mi
   metrics:
     enabled: true
     serviceMonitor:
