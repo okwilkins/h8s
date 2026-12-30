@@ -53,6 +53,7 @@ Most importantly: ***I find it fun!*** It keeps me excited and hungry at work an
 │   ├── argocd                      | GitOps CD for Kubernetes resources.
 │   └── renovate                    | Automated dependency updates.
 ├── images                          | Images that are built and used in various projects.
+│   ├── crowdsec-cloudflare-bouncer | Sets the Worker request limit policy when it creates Cloudflare routes.
 │   └── crowdsec-waf                | Proposes Cloudflare WAF signature updates from CrowdSec.
 ├── infrastructure                  | 8-stage Terraform pipeline for cluster bootstrapping from bare metal via Proxmox and Talos + platform configuration.
 │   ├── admission-policies          | Kubernetes admission policies for the cluster.
