@@ -216,6 +216,16 @@ data "talos_machine_configuration" "nodes" {
       enabled    = true
       image      = "docker.io/coredns/coredns:1.15.0@sha256:0a9d8c8ddf34347eb59aad9a8784f0710de88d6d112726d11d271f9bc6daca26"
     }),
+    yamlencode({
+      apiVersion = "v1alpha1"
+      kind       = "KubeAPIServerConfig"
+      resources = {
+        requests = {
+          cpu    = "200m"
+          memory = "5Gi"
+        }
+      }
+    }),
     # The generator already sets the cluster endpoint from cluster_endpoint.
     # Keep the authenticated metrics endpoints reachable by Prometheus.
     yamlencode({

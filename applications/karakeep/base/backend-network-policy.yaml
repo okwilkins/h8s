@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: karakeep-backends
+  namespace: karakeep
+  labels:
+    app.kubernetes.io/name: karakeep
+    app.kubernetes.io/part-of: karakeep
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: karakeep
+    matchExpressions:
+      - key: app.kubernetes.io/component
+        operator: In
+        values: [chrome, search-engine]
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/component: karakeep
+              app.kubernetes.io/instance: karakeep

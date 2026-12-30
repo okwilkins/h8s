@@ -9,7 +9,7 @@ metadata:
 spec:
   jetstream:
     # renovate: image=docker.io/library/nats
-    version: 2.10.29
+    version: 2.15.4
     replicas: 1
     streamConfig: |
       replicas: 1
@@ -43,7 +43,6 @@ spec:
           cpu: 100m
           memory: 128Mi
         limits:
-          cpu: 500m
           memory: 512Mi
     reloaderContainerTemplate:
       imagePullPolicy: IfNotPresent

@@ -1,0 +1,28 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: longhorn-alerts
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: longhorn-alerts
+    app.kubernetes.io/part-of: prometheus
+    release: prometheus-stack
+spec:
+  groups:
+    - name: longhorn
+      rules:
+        - alert: LonghornInstanceManagerVersionOverlap
+          expr: |
+            count by (namespace, node) (
+              group by (namespace, node, image) (
+                kube_pod_container_info{namespace="longhorn-system",container="instance-manager"}
+                * on (namespace, pod, uid) group_left (node)
+                  kube_pod_info{namespace="longhorn-system",node!=""}
+              )
+            ) > 1
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: Longhorn has run multiple instance manager versions on {{ $labels.node }} for over an hour.
+            description: Check which volumes still use the old manager. Schedule a detach and reattach for those volumes so Longhorn can retire it.

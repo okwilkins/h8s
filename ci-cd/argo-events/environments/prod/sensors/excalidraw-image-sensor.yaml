@@ -67,7 +67,7 @@ spec:
                 templateDefaults:
                   initContainers:
                     - name: checkout-excalidraw
-                      image: harbor.okwilkins.dev/docker-hub-cache/alpine/git@sha256:e4b3f90659bd0bb4f68a3ebbefe976ec5d7b65e9299ec7f11448ecb876b719ec
+                      image: harbor.okwilkins.dev/docker-hub-cache/alpine/git@sha256:6b1d697616ee661cada7b2eb3e46202087ccb6aa14cdee2b316b3cf0f2930d06
                       imagePullPolicy: IfNotPresent
                       mirrorVolumeMounts: true
                       env:
@@ -105,7 +105,7 @@ spec:
                     - name: image-repository
                       value: harbor.okwilkins.dev/main/excalidraw
                     - name: image-tag
-                      value: "30a4c631a5e4ffc1c1f9dab6a54b6dca495bc676"
+                      value: "69172518099dde53f96febec45971759576f4c3a"
                     - name: builder-image
                       value: harbor.okwilkins.dev/main/image-buildah@sha256:9c9fc72ad39db0e8247f9886de9ccc6f5ad4b9e2065105f164376b6d9dcd027a
                     - name: signer-image

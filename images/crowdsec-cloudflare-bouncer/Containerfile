@@ -1,0 +1,19 @@
+FROM --platform=$BUILDPLATFORM harbor.okwilkins.dev/docker-hub-cache/nixos/nix:2.36.1 AS builder
+
+RUN printf '%s\n' \
+    'experimental-features = nix-command flakes' \
+    'filter-syscalls = false' \
+    'build-users-group =' >> /etc/nix/nix.conf
+
+WORKDIR /build
+COPY flake.nix flake.lock fail-open.patch fail_open_test.go ./
+ARG TARGETARCH
+RUN nix build --no-update-lock-file ".#${TARGETARCH}" \
+    && nix build --no-update-lock-file .#ca --out-link ca \
+    && install -Dm755 result/bin/crowdsec-cloudflare-worker-bouncer /rootfs/usr/local/bin/crowdsec-cloudflare-worker-bouncer \
+    && install -Dm644 ca/etc/ssl/certs/ca-bundle.crt /rootfs/etc/ssl/certs/ca-certificates.crt
+
+FROM scratch
+COPY --from=builder /rootfs/ /
+USER 10001:10001
+ENTRYPOINT ["/usr/local/bin/crowdsec-cloudflare-worker-bouncer", "-c", "/etc/crowdsec/bouncers/crowdsec-cloudflare-worker-bouncer.yaml"]
